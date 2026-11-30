@@ -12,6 +12,7 @@ export default function Footer() {
           <Link to="/movies/now-showing" className="hover:text-white">Now Showing</Link>
           <Link to="/movies/upcoming" className="hover:text-white">Upcoming</Link>
           <Link to="/my-bookings" className="hover:text-white">My Bookings</Link>
+          <a href="/admin/" className="hover:text-white text-zinc-300">Admin Portal</a>
         </div>
       </div>
     </footer>

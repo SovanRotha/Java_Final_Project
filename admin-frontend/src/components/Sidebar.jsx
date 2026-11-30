@@ -83,6 +83,15 @@ export default function Sidebar({ open, onClose }) {
             );
           })}
         </nav>
+
+        <div className="border-t border-zinc-800 p-3">
+          <a
+            href="/customer/"
+            className="flex items-center justify-center rounded-xl border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-white hover:text-white"
+          >
+            Open Customer Portal →
+          </a>
+        </div>
       </aside>
     </>
   );

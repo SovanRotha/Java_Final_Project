@@ -1,35 +1,41 @@
 # Cinema Booking Management System
 
-University project: Spring Boot REST API + two separate React frontends sharing one PostgreSQL (Neon) database.
+University project: Spring Boot REST API + two separate React frontends sharing one PostgreSQL (Neon) database, served on the same origin under `/customer` and `/admin`.
 
 ```text
 Java final/
 ├── backend/          Spring Boot 4.2 · Java 21 · JPA · PostgreSQL   → http://localhost:8080/api
-├── admin-frontend/   React · Vite · Tailwind (Admin UI)             → http://localhost:5173
-└── user-frontend/    React · Vite · Tailwind (Customer UI)          → http://localhost:5174
+├── admin-frontend/   React · Vite · Tailwind (Admin UI)             → http://localhost:8080/admin
+└── user-frontend/    React · Vite · Tailwind (Customer UI)          → http://localhost:8080/customer
 ```
 
 ## Quick Start
 
-Run each app in its own terminal.
+Build both React portals into Spring Boot and start one server on port `8080`:
 
 ```bash
-# 1. Backend (needs backend/.env – copy from backend/.env.example)
+./build-portals.sh
 cd backend && ./gradlew bootRun
+```
 
-# 2. Admin UI
-cd admin-frontend && npm install && npm run dev
+Then open:
+- **Customer Portal:** `http://localhost:8080/customer` (also `/` redirects here)
+- **Admin Portal:** `http://localhost:8080/admin`
+- **REST API:** `http://localhost:8080/api`
 
-# 3. Customer UI
-cd user-frontend && npm install && npm run dev
+Optional hot-reload dev servers (proxied to `http://localhost:8080/api`):
+
+```bash
+cd admin-frontend && npm run dev   # http://localhost:5173/admin/
+cd user-frontend && npm run dev    # http://localhost:5174/customer/
 ```
 
 ## Demo Accounts (seeded on first start)
 
-| Role  | Email                 | Password       | Use in        |
-|-------|-----------------------|----------------|---------------|
-| ADMIN | `admin@cinema.com`    | `Admin123!`    | Admin UI      |
-| USER  | `customer@cinema.com` | `Customer123!` | Customer UI   |
+| Role  | Email                 | Password       | Portal     |
+|-------|-----------------------|----------------|------------|
+| ADMIN | `admin@cinema.com`    | `Admin123!`    | `/admin`   |
+| USER  | `customer@cinema.com` | `Customer123!` | `/customer`|
 
 Customers can also register. New accounts always get role `USER`. Admins are created manually (seeded).
 
@@ -40,7 +46,6 @@ Customers can also register. New accounts always get role `USER`. Admins are cre
 - Response format: `{ "success": true, "message": "...", "data": {} }`
 - Auth: BCrypt passwords + a simple session token (`X-Session-Token` header). No Spring Security, no JWT.
 - Role and ownership checks live in the service layer (`AuthService.requireAdmin`, `requireActiveUser`).
-- Business rules: backend-calculated prices, no double-booking (DB partial unique index), no past showtimes, no overlapping showtimes, suspended users blocked, cancellation releases seats and refunds payment, revenue counts `PAID` only.
 
 API smoke test (40 checks, needs a running backend):
 
@@ -50,17 +55,3 @@ cd backend && ./api-smoke-test.sh http://localhost:8080/api
 
 > [!WARNING]
 > Simplified role handling is for a school prototype only. It is not secure enough for a public production system.
-
-## Configuration
-
-`backend/.env` (git-ignored):
-
-```properties
-DB_URL=jdbc:postgresql://<host>/neondb?sslmode=require
-DB_USERNAME=neondb_owner
-DB_PASSWORD=<password>
-SERVER_PORT=8080
-CORS_ORIGINS=http://localhost:5173,http://localhost:5174
-```
-
-Frontends read `VITE_API_BASE_URL` (default `http://localhost:8080/api`).

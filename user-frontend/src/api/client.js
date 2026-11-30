@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -21,9 +21,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
       localStorage.removeItem('user_token');
       localStorage.removeItem('user_profile');
-      if (window.location.pathname !== '/login') {
-        const redirect = encodeURIComponent(window.location.pathname + window.location.search);
-        window.location.href = `/login?redirect=${redirect}`;
+      if (window.location.pathname !== '/customer/login') {
+        const innerPath = (window.location.pathname.replace(/^\/customer/, '') || '/') + window.location.search;
+        const redirect = encodeURIComponent(innerPath);
+        window.location.href = `/customer/login?redirect=${redirect}`;
       }
     }
     return Promise.reject(error);
