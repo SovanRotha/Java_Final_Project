@@ -46,7 +46,15 @@ Expected response:
 {"status":"ok","app":"Java Final"}
 ```
 
-### 3. H2 Database Console
+### 3. Cinema Booking UI
+
+Open `http://localhost:8080` for the interactive Cinema Ticket Booking prototype
+(Movie → Location → Showtime → Hall → Seats → Confirmation → Receipt).
+
+- UI files: `src/main/resources/static/`
+- Design and Java team split: [docs/UI-DESIGN.md](docs/UI-DESIGN.md)
+
+### 4. H2 Database Console
 
 Open `http://localhost:8080/h2-console` in your browser and connect with:
 
