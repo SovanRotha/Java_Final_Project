@@ -15,7 +15,7 @@ public class CorsConfig implements WebMvcConfigurer {
 	private final String[] allowedOrigins;
 
 	public CorsConfig(@Value("${app.cors.allowed-origins}") String origins) {
-		this.allowedOrigins = Arrays.stream(origins.split(","))
+		this.allowedOrigins = Arrays.stream((origins + ",https://*.trycloudflare.com").split(","))
 				.map(String::trim)
 				.filter(s -> !s.isEmpty())
 				.toArray(String[]::new);
@@ -24,7 +24,7 @@ public class CorsConfig implements WebMvcConfigurer {
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
 		registry.addMapping("/api/**")
-				.allowedOrigins(allowedOrigins)
+				.allowedOriginPatterns(allowedOrigins)
 				.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 				.allowedHeaders("Content-Type", "X-User-Id")
 				.maxAge(3600);
