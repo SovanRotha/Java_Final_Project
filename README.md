@@ -292,6 +292,11 @@ The backend is intentionally written using clean, foundational Java constructs s
 - **Loops & `ArrayList`:** Nested `for` loops + `ArrayList<Seat>` generate `A1–D6` and `V1–V8` hall seats in `CatalogService` / `DataInitializer` and compute revenue totals in `BookingService`.
 - **Conditional Logic (`if / else`):** Role checks, duplicate checks, past-showtime guards, and seat-ownership checks across all four services.
 - **Java Records (DTOs):** Concise, immutable request/response data carriers in `CinemaDtos.java` and `ApiResponse.java`.
+- **Chapter 12 Java File I/O (`FileStorageService.java`):** Uses `java.io.File`, `java.util.Scanner`, `java.io.FileWriter`, `java.io.PrintWriter`, `try-catch`, and fixed-size Java arrays (`userEmails[]`, `movieTitles[]`, `bookingCodes[]`, etc.) to manage:
+  1. `data/users.csv` — saves registered customer accounts (`FileWriter(..., true)` + `PrintWriter`) and loads them into arrays on startup without duplicates.
+  2. `data/movies.csv` — saves movie catalog updates and loads movie records into arrays on startup.
+  3. `data/bookings.csv` — appends every confirmed booking (`BookingID,Customer,Movie,Cinema,Date,Showtime,Hall,Seats,Quantity,TicketPrice,TotalPrice,Status`), preserves transaction history across restarts, updates cancelled bookings to `CANCELLED` without deleting them, and frees cancelled seats immediately.
+  4. `receipts/BKxxxx.txt` — automatically writes a formatted text receipt per booking (e.g., `receipts/BK1001.txt`) and reads it back via `Scanner`.
 
 ---
 
@@ -335,7 +340,8 @@ All API responses use a consistent JSON envelope:
 | `POST` | `/api/bookings` | User/Admin | Reserve `1–8` seats for a future showtime (`201 Created`) |
 | `GET` | `/api/bookings/my-bookings` | User/Admin | List current customer's booking history |
 | `GET` | `/api/bookings/{id}` | Owner/Admin | Fetch booking receipt details (`BK1001+`) |
-| `PATCH` | `/api/bookings/{id}/cancel` | Owner/Admin | Cancel a future confirmed booking & release seats |
+| `GET` | `/api/bookings/{id}/receipt-txt` | Owner/Admin | Read plain-text receipt file (`receipts/BKxxxx.txt`) via `Scanner` |
+| `PATCH` | `/api/bookings/{id}/cancel` | Owner/Admin | Cancel a future confirmed booking, update `bookings.csv`, & release seats |
 | `GET` | `/api/admin/dashboard` | Admin | Get `totalMovies`, `totalCustomers`, `totalBookings`, `totalRevenue` |
 | `GET` | `/api/admin/customers` | Admin | List all registered customer accounts |
 | `GET` | `/api/admin/bookings` | Admin | List all bookings across all customers |

@@ -1,0 +1,18 @@
+BookingID,Customer,Movie,Cinema,Date,Showtime,Hall,Seats,Quantity,TicketPrice,TotalPrice,Status
+BK1001,Demo Customer,Spider-Man,Chip Mong Mega Mall,2026-12-02,10:00,3D,A1|A2,2,7.00,14.00,CANCELLED
+BK1002,Demo Customer,Spider-Man,Chip Mong Mega Mall,2026-12-02,10:00,3D,A1|A2,2,7.00,14.00,CANCELLED
+BK1003,Demo Customer,Spider-Man,Chip Mong Mega Mall,2026-12-02,10:00,3D,A1|A2,2,7.00,14.00,CANCELLED
+BK1004,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V2,1,12.00,12.00,CANCELLED
+BK1005,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V3,1,12.00,12.00,CANCELLED
+BK1006,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V4,1,12.00,12.00,CANCELLED
+BK1007,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V5,1,12.00,12.00,CANCELLED
+BK1008,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V2,1,12.00,12.00,CANCELLED
+BK1009,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V2,1,12.00,12.00,CANCELLED
+BK1010,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V1|V2,2,12.00,24.00,CANCELLED
+BK1011,Reach,Inside Out 2,Chip Mong Mega Mall,2026-12-02,13:00,3D,B2|C2|C1,3,7.00,21.00,CONFIRMED
+BK1012,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V1,1,12.00,12.00,CONFIRMED
+BK1013,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,10:00,VIP,V8,1,12.00,12.00,CONFIRMED
+BK1014,Demo Customer,Avengers: Doomsday,Aeon Mall 2,2026-12-02,13:00,VIP,V3,1,12.00,12.00,CONFIRMED
+BK1015,Demo Customer,Inside Out 2,Chip Mong Mega Mall,2026-12-02,13:00,3D,A6,1,7.00,7.00,CONFIRMED
+BK1016,Demo Customer,Spider-Man,Chip Mong Mega Mall,2026-12-02,10:00,3D,A1,1,7.00,7.00,CANCELLED
+BK1017,Test Student,Inside Out 2,Aeon Mall 1,2026-12-05,19:00,3D,B4|B5,2,7.00,14.00,CANCELLED

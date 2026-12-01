@@ -6,6 +6,7 @@ import Badge from '../components/Badge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FormField, { fieldInputCls } from '../components/FormField';
 import Modal from '../components/Modal';
+import SelectDropdown from '../components/SelectDropdown';
 import Spinner from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
 
@@ -267,10 +268,15 @@ export default function MoviesPage() {
               <input type="number" min="1" max="500" className={fieldInputCls(errors.durationMin)} value={form.durationMin} onChange={(e) => setField('durationMin', e.target.value)} />
             </FormField>
             <FormField label="Status">
-              <select className={fieldInputCls(false)} value={form.status} onChange={(e) => setField('status', e.target.value)}>
-                <option value="NOW_SHOWING">NOW_SHOWING</option>
-                <option value="UPCOMING">UPCOMING</option>
-              </select>
+              <SelectDropdown
+                ariaLabel="Movie status"
+                value={form.status}
+                onChange={(val) => setField('status', val)}
+                options={[
+                  { value: 'NOW_SHOWING', label: 'Now Showing' },
+                  { value: 'UPCOMING', label: 'Upcoming' },
+                ]}
+              />
             </FormField>
           </div>
 

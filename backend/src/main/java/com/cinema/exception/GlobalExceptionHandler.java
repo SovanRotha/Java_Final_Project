@@ -34,7 +34,11 @@ public class GlobalExceptionHandler {
 		for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
 			errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
 		}
-		String firstMessage = errors.values().stream().findFirst().orElse("Validation failed");
+		String firstMessage = "Validation failed";
+		for (String message : errors.values()) {
+			firstMessage = message;
+			break;
+		}
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.fail(firstMessage, errors));
 	}

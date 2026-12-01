@@ -1,5 +1,7 @@
 package com.cinema.config;
 
+import com.cinema.dto.CinemaDtos.BookingDto;
+import com.cinema.entity.Booking;
 import com.cinema.entity.Cinema;
 import com.cinema.entity.Hall;
 import com.cinema.entity.HallType;
@@ -9,12 +11,14 @@ import com.cinema.entity.Role;
 import com.cinema.entity.Seat;
 import com.cinema.entity.Showtime;
 import com.cinema.entity.User;
+import com.cinema.repository.BookingRepository;
 import com.cinema.repository.CinemaRepository;
 import com.cinema.repository.HallRepository;
 import com.cinema.repository.MovieRepository;
 import com.cinema.repository.SeatRepository;
 import com.cinema.repository.ShowtimeRepository;
 import com.cinema.repository.UserRepository;
+import com.cinema.service.FileStorageService;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -37,6 +41,8 @@ public class DataInitializer implements ApplicationRunner {
 	private final HallRepository hallRepository;
 	private final SeatRepository seatRepository;
 	private final ShowtimeRepository showtimeRepository;
+	private final BookingRepository bookingRepository;
+	private final FileStorageService fileStorageService;
 	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 	public DataInitializer(
@@ -45,22 +51,39 @@ public class DataInitializer implements ApplicationRunner {
 			CinemaRepository cinemaRepository,
 			HallRepository hallRepository,
 			SeatRepository seatRepository,
-			ShowtimeRepository showtimeRepository) {
+			ShowtimeRepository showtimeRepository,
+			BookingRepository bookingRepository,
+			FileStorageService fileStorageService) {
 		this.userRepository = userRepository;
 		this.movieRepository = movieRepository;
 		this.cinemaRepository = cinemaRepository;
 		this.hallRepository = hallRepository;
 		this.seatRepository = seatRepository;
 		this.showtimeRepository = showtimeRepository;
+		this.bookingRepository = bookingRepository;
+		this.fileStorageService = fileStorageService;
 	}
 
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
+		// 1. Load saved CSV files (users.csv, movies.csv, bookings.csv) into arrays on startup
+		fileStorageService.loadAllCsvIntoArrays();
+
+		// 2. Seed/restore users and sync customer accounts to data/users.csv without duplicates
 		seedUsers();
+		syncUsersWithCsv();
+
+		// 3. Seed/restore movies and sync movie catalog to data/movies.csv without duplicates
 		List<Movie> movies = seedMovies();
+		fileStorageService.saveAllMovies(movieRepository.findAllByOrderByIdDesc());
+
+		// 4. Seed cinemas, halls, seats, and showtimes
 		List<Hall> halls = seedCinemasAndHalls();
 		seedShowtimes(movies, halls);
+
+		// 5. Sync existing bookings to data/bookings.csv and receipts/BKxxxx.txt without duplicates
+		syncBookingsWithCsv();
 	}
 
 	private void seedUsers() {
@@ -74,9 +97,35 @@ public class DataInitializer implements ApplicationRunner {
 		}
 	}
 
+	private void syncUsersWithCsv() {
+		// Restore any customers saved in data/users.csv if missing from database
+		for (User loaded : fileStorageService.getLoadedCustomerEntities()) {
+			if (userRepository.findByEmailIgnoreCase(loaded.getEmail()).isEmpty()) {
+				userRepository.save(loaded);
+			}
+		}
+		// Save all registered customer accounts into data/users.csv without duplicates
+		List<User> customers = userRepository.findByRoleOrderByCreatedAtDesc(Role.USER);
+		for (int i = customers.size() - 1; i >= 0; i--) {
+			fileStorageService.saveCustomer(customers.get(i));
+		}
+	}
+
+	private void syncBookingsWithCsv() {
+		List<Booking> allBookings = bookingRepository.findAllWithDetails();
+		for (int i = allBookings.size() - 1; i >= 0; i--) {
+			BookingDto dto = BookingDto.from(allBookings.get(i));
+			fileStorageService.saveConfirmedBooking(dto);
+		}
+	}
+
 	private List<Movie> seedMovies() {
 		if (movieRepository.count() > 0) {
 			return movieRepository.findAll();
+		}
+		// If database is empty but data/movies.csv already has saved movies, load from CSV arrays
+		if (fileStorageService.getMovieCount() > 0) {
+			return movieRepository.saveAll(fileStorageService.getLoadedMovieEntities());
 		}
 		List<Movie> list = new ArrayList<>();
 		list.add(new Movie(

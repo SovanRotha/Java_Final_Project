@@ -1,0 +1,3 @@
+ID,Name,Email,PasswordHash,Role
+2,Demo Customer,customer@cinema.com,$2a$10$kLAC2yahLt0IOjVKYQfUa.dRM/azOPs5Hsr5NCJQFOXjtG/TRH2Vq,USER
+3,Reach,reach@gmail.com,$2a$10$NpD00/5bmoRK1DeupNoxk.2vApUCBjvDG0Twt4vAAqvP6Ee8jWrEu,USER

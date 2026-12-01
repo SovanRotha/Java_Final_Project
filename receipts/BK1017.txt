@@ -1,0 +1,18 @@
+========================================
+         CINEMA BOOKING RECEIPT
+========================================
+Booking ID       : BK1017
+Customer Name    : Test Student
+----------------------------------------
+Movie            : Inside Out 2
+Cinema Location  : Aeon Mall 1
+Date             : 2026-12-05
+Showtime         : 19:00
+Hall Type        : 3D
+Selected Seats   : B4, B5
+----------------------------------------
+Ticket Quantity  : 2
+Ticket Price     : $7.00
+Total Price      : $14.00
+Booking Status   : CANCELLED
+========================================

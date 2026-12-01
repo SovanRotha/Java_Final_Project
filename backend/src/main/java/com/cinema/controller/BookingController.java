@@ -6,10 +6,12 @@ import com.cinema.dto.CinemaDtos.BookingRequest;
 import com.cinema.entity.User;
 import com.cinema.service.AuthService;
 import com.cinema.service.BookingService;
+import com.cinema.service.FileStorageService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -25,10 +27,15 @@ public class BookingController {
 
 	private final AuthService authService;
 	private final BookingService bookingService;
+	private final FileStorageService fileStorageService;
 
-	public BookingController(AuthService authService, BookingService bookingService) {
+	public BookingController(
+			AuthService authService,
+			BookingService bookingService,
+			FileStorageService fileStorageService) {
 		this.authService = authService;
 		this.bookingService = bookingService;
+		this.fileStorageService = fileStorageService;
 	}
 
 	@PostMapping
@@ -49,6 +56,18 @@ public class BookingController {
 	public ApiResponse<BookingDto> getBooking(HttpServletRequest request, @PathVariable Long id) {
 		User current = authService.requireUser(request);
 		return ApiResponse.ok("Booking loaded", bookingService.getBooking(current, id));
+	}
+
+	@GetMapping(value = "/{id}/receipt-txt", produces = MediaType.TEXT_PLAIN_VALUE)
+	public ResponseEntity<String> getReceiptTxt(HttpServletRequest request, @PathVariable Long id) {
+		User current = authService.requireUser(request);
+		BookingDto dto = bookingService.getBooking(current, id);
+		String txt = fileStorageService.readReceiptTxt(dto.bookingCode());
+		if (txt == null) {
+			fileStorageService.generateReceiptTxt(dto);
+			txt = fileStorageService.readReceiptTxt(dto.bookingCode());
+		}
+		return ResponseEntity.ok(txt != null ? txt : "");
 	}
 
 	@PatchMapping("/{id}/cancel")

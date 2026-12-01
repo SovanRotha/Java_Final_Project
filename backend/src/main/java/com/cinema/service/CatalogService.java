@@ -35,18 +35,21 @@ public class CatalogService {
 	private final HallRepository hallRepository;
 	private final SeatRepository seatRepository;
 	private final ShowtimeRepository showtimeRepository;
+	private final FileStorageService fileStorageService;
 
 	public CatalogService(
 			MovieRepository movieRepository,
 			CinemaRepository cinemaRepository,
 			HallRepository hallRepository,
 			SeatRepository seatRepository,
-			ShowtimeRepository showtimeRepository) {
+			ShowtimeRepository showtimeRepository,
+			FileStorageService fileStorageService) {
 		this.movieRepository = movieRepository;
 		this.cinemaRepository = cinemaRepository;
 		this.hallRepository = hallRepository;
 		this.seatRepository = seatRepository;
 		this.showtimeRepository = showtimeRepository;
+		this.fileStorageService = fileStorageService;
 	}
 
 	// ----- Movies -----
@@ -71,8 +74,10 @@ public class CatalogService {
 	}
 
 	public MovieDto getMovie(Long id) {
-		Movie m = movieRepository.findById(id)
-				.orElseThrow(() -> AppException.notFound("Movie not found"));
+		Movie m = movieRepository.findById(id).orElse(null);
+		if (m == null) {
+			throw AppException.notFound("Movie not found");
+		}
 		return MovieDto.from(m);
 	}
 
@@ -80,15 +85,21 @@ public class CatalogService {
 	public MovieDto createMovie(MovieRequest req) {
 		Movie m = new Movie();
 		copyMovieFields(m, req);
-		return MovieDto.from(movieRepository.save(m));
+		Movie saved = movieRepository.save(m);
+		fileStorageService.saveAllMovies(movieRepository.findAllByOrderByIdDesc());
+		return MovieDto.from(saved);
 	}
 
 	@Transactional
 	public MovieDto updateMovie(Long id, MovieRequest req) {
-		Movie m = movieRepository.findById(id)
-				.orElseThrow(() -> AppException.notFound("Movie not found"));
+		Movie m = movieRepository.findById(id).orElse(null);
+		if (m == null) {
+			throw AppException.notFound("Movie not found");
+		}
 		copyMovieFields(m, req);
-		return MovieDto.from(movieRepository.save(m));
+		Movie saved = movieRepository.save(m);
+		fileStorageService.saveAllMovies(movieRepository.findAllByOrderByIdDesc());
+		return MovieDto.from(saved);
 	}
 
 	@Transactional
@@ -100,6 +111,7 @@ public class CatalogService {
 			throw AppException.conflict("Cannot delete a movie that has showtimes");
 		}
 		movieRepository.deleteById(id);
+		fileStorageService.saveAllMovies(movieRepository.findAllByOrderByIdDesc());
 	}
 
 	private void copyMovieFields(Movie m, MovieRequest req) {
@@ -155,8 +167,10 @@ public class CatalogService {
 
 	@Transactional
 	public HallDto createHall(HallRequest req) {
-		Cinema cinema = cinemaRepository.findById(req.cinemaId())
-				.orElseThrow(() -> AppException.notFound("Cinema not found"));
+		Cinema cinema = cinemaRepository.findById(req.cinemaId()).orElse(null);
+		if (cinema == null) {
+			throw AppException.notFound("Cinema not found");
+		}
 		String name = req.name().trim();
 		if (hallRepository.existsByCinemaIdAndNameIgnoreCase(cinema.getId(), name)) {
 			throw AppException.conflict("Hall name already exists in this cinema");

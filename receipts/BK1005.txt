@@ -1,0 +1,19 @@
+========================================
+         CINEMA BOOKING RECEIPT
+========================================
+Booking ID       : BK1005
+Customer Name    : Demo Customer
+Customer Email   : customer@cinema.com
+----------------------------------------
+Movie            : Inside Out 2
+Cinema Location  : Chip Mong Mega Mall
+Date             : 2026-12-02
+Showtime         : 10:00
+Hall             : Hall 3 (VIP)
+Selected Seats   : V3
+----------------------------------------
+Ticket Quantity  : 1
+Ticket Price     : $12.00
+Total Price      : $12.00
+Booking Status   : CANCELLED
+========================================

@@ -36,6 +36,7 @@ public class BookingService {
 	private final SeatRepository seatRepository;
 	private final MovieRepository movieRepository;
 	private final UserRepository userRepository;
+	private final FileStorageService fileStorageService;
 
 	public BookingService(
 			BookingRepository bookingRepository,
@@ -43,34 +44,49 @@ public class BookingService {
 			ShowtimeRepository showtimeRepository,
 			SeatRepository seatRepository,
 			MovieRepository movieRepository,
-			UserRepository userRepository) {
+			UserRepository userRepository,
+			FileStorageService fileStorageService) {
 		this.bookingRepository = bookingRepository;
 		this.bookingSeatRepository = bookingSeatRepository;
 		this.showtimeRepository = showtimeRepository;
 		this.seatRepository = seatRepository;
 		this.movieRepository = movieRepository;
 		this.userRepository = userRepository;
+		this.fileStorageService = fileStorageService;
 	}
 
 	@Transactional
 	public BookingDto createBooking(User user, BookingRequest req) {
-		Showtime showtime = showtimeRepository.findByIdWithDetails(req.showtimeId())
-				.orElseThrow(() -> AppException.notFound("Showtime not found"));
+		Showtime showtime = showtimeRepository.findByIdWithDetails(req.showtimeId()).orElse(null);
+		if (showtime == null) {
+			throw AppException.notFound("Showtime not found");
+		}
 
 		LocalDateTime showDateTime = LocalDateTime.of(showtime.getShowDate(), showtime.getStartTime());
 		if (!showDateTime.isAfter(LocalDateTime.now())) {
 			throw AppException.badRequest("Cannot book past showtimes");
 		}
 
+		String hallCode = showtime.getHall().getType().getCode();
 		List<Seat> selectedSeats = new ArrayList<>();
 		List<String> labels = new ArrayList<>();
 		for (Long seatId : req.seatIds()) {
-			Seat seat = seatRepository.findById(seatId)
-					.orElseThrow(() -> AppException.notFound("Seat not found"));
+			Seat seat = seatRepository.findById(seatId).orElse(null);
+			if (seat == null) {
+				throw AppException.notFound("Seat not found");
+			}
 			if (!seat.getHall().getId().equals(showtime.getHall().getId())) {
 				throw AppException.badRequest("Seat " + seat.getSeatLabel() + " does not belong to this hall");
 			}
-			if (bookingSeatRepository.existsByShowtimeIdAndSeatId(showtime.getId(), seat.getId())) {
+			boolean bookedInDb = bookingSeatRepository.existsByShowtimeIdAndSeatId(showtime.getId(), seat.getId());
+			boolean bookedInCsv = fileStorageService.isSeatBookedInCsv(
+					showtime.getMovie().getTitle(),
+					showtime.getHall().getCinema().getName(),
+					showtime.getShowDate().toString(),
+					showtime.getStartTime().toString(),
+					hallCode,
+					seat.getSeatLabel());
+			if (bookedInDb || bookedInCsv) {
 				throw AppException.conflict("This seat is already booked. Please select another seat.");
 			}
 			if (!labels.contains(seat.getSeatLabel())) {
@@ -99,7 +115,9 @@ public class BookingService {
 		}
 		bookingSeatRepository.saveAll(links);
 
-		return BookingDto.from(saved);
+		BookingDto dto = BookingDto.from(saved);
+		fileStorageService.saveConfirmedBooking(dto);
+		return dto;
 	}
 
 	public List<BookingDto> getMyBookings(User user) {
@@ -119,8 +137,10 @@ public class BookingService {
 	}
 
 	public BookingDto getBooking(User requester, Long id) {
-		Booking b = bookingRepository.findByIdWithDetails(id)
-				.orElseThrow(() -> AppException.notFound("Booking not found"));
+		Booking b = bookingRepository.findByIdWithDetails(id).orElse(null);
+		if (b == null) {
+			throw AppException.notFound("Booking not found");
+		}
 		if (!b.getUser().getId().equals(requester.getId()) && requester.getRole() != Role.ADMIN) {
 			throw AppException.forbidden("You cannot view another customer's booking");
 		}
@@ -129,8 +149,10 @@ public class BookingService {
 
 	@Transactional
 	public BookingDto cancelBooking(User requester, Long id) {
-		Booking b = bookingRepository.findByIdWithDetails(id)
-				.orElseThrow(() -> AppException.notFound("Booking not found"));
+		Booking b = bookingRepository.findByIdWithDetails(id).orElse(null);
+		if (b == null) {
+			throw AppException.notFound("Booking not found");
+		}
 
 		if (!b.getUser().getId().equals(requester.getId()) && requester.getRole() != Role.ADMIN) {
 			throw AppException.forbidden("You cannot cancel another customer's booking");
@@ -147,7 +169,10 @@ public class BookingService {
 		bookingRepository.save(b);
 		// Delete booking_seats rows so seats become available for other customers
 		bookingSeatRepository.deleteByBookingId(b.getId());
-		return BookingDto.from(b);
+
+		BookingDto dto = BookingDto.from(b);
+		fileStorageService.updateCancelledBooking(dto);
+		return dto;
 	}
 
 	public DashboardDto getDashboard() {

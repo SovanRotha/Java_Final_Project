@@ -1,6 +1,7 @@
 package com.cinema.config;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -15,10 +16,21 @@ public class CorsConfig implements WebMvcConfigurer {
 	private final String[] allowedOrigins;
 
 	public CorsConfig(@Value("${app.cors.allowed-origins}") String origins) {
-		this.allowedOrigins = Arrays.stream((origins + ",https://*.trycloudflare.com").split(","))
-				.map(String::trim)
-				.filter(s -> !s.isEmpty())
-				.toArray(String[]::new);
+		String combined = origins + ",https://*.trycloudflare.com";
+		String[] parts = combined.split(",");
+		List<String> cleanList = new ArrayList<>();
+
+		for (int i = 0; i < parts.length; i++) {
+			String item = parts[i].trim();
+			if (!item.isEmpty()) {
+				cleanList.add(item);
+			}
+		}
+
+		this.allowedOrigins = new String[cleanList.size()];
+		for (int i = 0; i < cleanList.size(); i++) {
+			this.allowedOrigins[i] = cleanList.get(i);
+		}
 	}
 
 	@Override

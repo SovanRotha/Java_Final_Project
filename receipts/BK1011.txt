@@ -1,0 +1,19 @@
+========================================
+         CINEMA BOOKING RECEIPT
+========================================
+Booking ID       : BK1011
+Customer Name    : Reach
+Customer Email   : reach@gmail.com
+----------------------------------------
+Movie            : Inside Out 2
+Cinema Location  : Chip Mong Mega Mall
+Date             : 2026-12-02
+Showtime         : 13:00
+Hall             : Hall 2 (3D)
+Selected Seats   : B2, C2, C1
+----------------------------------------
+Ticket Quantity  : 3
+Ticket Price     : $7.00
+Total Price      : $21.00
+Booking Status   : CONFIRMED
+========================================

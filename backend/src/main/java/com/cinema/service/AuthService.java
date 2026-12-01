@@ -20,10 +20,12 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
 	private final UserRepository userRepository;
+	private final FileStorageService fileStorageService;
 	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-	public AuthService(UserRepository userRepository) {
+	public AuthService(UserRepository userRepository, FileStorageService fileStorageService) {
 		this.userRepository = userRepository;
+		this.fileStorageService = fileStorageService;
 	}
 
 	public UserDto register(RegisterRequest req) {
@@ -37,13 +39,16 @@ public class AuthService {
 				passwordEncoder.encode(req.password()),
 				Role.USER);
 		User saved = userRepository.save(user);
+		fileStorageService.saveCustomer(saved);
 		return UserDto.from(saved);
 	}
 
 	public UserDto login(LoginRequest req) {
 		String email = req.email().trim().toLowerCase();
-		User user = userRepository.findByEmailIgnoreCase(email)
-				.orElseThrow(() -> AppException.unauthorized("Invalid email or password"));
+		User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+		if (user == null) {
+			throw AppException.unauthorized("Invalid email or password");
+		}
 
 		if (!passwordEncoder.matches(req.password(), user.getPassword())) {
 			throw AppException.unauthorized("Invalid email or password");
@@ -58,8 +63,11 @@ public class AuthService {
 		}
 		try {
 			Long userId = Long.parseLong(header.trim());
-			return userRepository.findById(userId)
-					.orElseThrow(() -> AppException.unauthorized("User account not found"));
+			User user = userRepository.findById(userId).orElse(null);
+			if (user == null) {
+				throw AppException.unauthorized("User account not found");
+			}
+			return user;
 		} catch (NumberFormatException ex) {
 			throw AppException.unauthorized("Invalid user header");
 		}

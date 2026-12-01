@@ -6,6 +6,7 @@ import Badge from '../components/Badge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FormField, { fieldInputCls } from '../components/FormField';
 import Modal from '../components/Modal';
+import SelectDropdown from '../components/SelectDropdown';
 import Spinner from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
 
@@ -260,13 +261,17 @@ export default function CinemasPage() {
       <Modal open={hallModal} title="Add Cinema Hall" onClose={() => setHallModal(false)}>
         <form noValidate onSubmit={handleAddHall} className="space-y-4">
           <FormField label="Cinema Branch" required error={hallErrors.cinemaId}>
-            <select
-              className={fieldInputCls(hallErrors.cinemaId)}
+            <SelectDropdown
+              ariaLabel="Cinema Branch"
               value={hallForm.cinemaId}
-              onChange={(e) => setHallForm({ ...hallForm, cinemaId: e.target.value })}
-            >
-              {cinemas.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+              error={Boolean(hallErrors.cinemaId)}
+              placeholder="Select cinema branch..."
+              onChange={(val) => {
+                setHallForm({ ...hallForm, cinemaId: val });
+                if (hallErrors.cinemaId) setHallErrors({ ...hallErrors, cinemaId: '' });
+              }}
+              options={cinemas.map((c) => ({ value: String(c.id), label: c.name }))}
+            />
           </FormField>
           <FormField label="Hall Name" required error={hallErrors.name}>
             <input
@@ -281,15 +286,16 @@ export default function CinemasPage() {
           </FormField>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Hall Type" required>
-              <select
-                className={fieldInputCls(false)}
+              <SelectDropdown
+                ariaLabel="Hall Type"
                 value={hallForm.type}
-                onChange={(e) => setHallForm({ ...hallForm, type: e.target.value, ticketPrice: DEFAULT_PRICES[e.target.value] })}
-              >
-                <option value="2D">2D (24 seats)</option>
-                <option value="3D">3D (24 seats)</option>
-                <option value="VIP">VIP (8 seats)</option>
-              </select>
+                onChange={(val) => setHallForm({ ...hallForm, type: val, ticketPrice: DEFAULT_PRICES[val] })}
+                options={[
+                  { value: '2D', label: '2D (24 seats)' },
+                  { value: '3D', label: '3D (24 seats)' },
+                  { value: 'VIP', label: 'VIP (8 seats)' },
+                ]}
+              />
             </FormField>
             <FormField label="Ticket Price ($)" required error={hallErrors.ticketPrice}>
               <input

@@ -6,6 +6,7 @@ import Badge from '../components/Badge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FormField, { fieldInputCls } from '../components/FormField';
 import Modal from '../components/Modal';
+import SelectDropdown from '../components/SelectDropdown';
 import Spinner from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
 
@@ -222,23 +223,34 @@ export default function ShowtimesPage() {
       <Modal open={modalOpen} title={editing ? 'Edit Showtime' : 'Add Showtime'} onClose={() => setModalOpen(false)}>
         <form noValidate onSubmit={handleSave} className="space-y-4">
           <FormField label="Movie" required error={errors.movieId}>
-            <select
-              className={fieldInputCls(errors.movieId)}
+            <SelectDropdown
+              ariaLabel="Movie"
               value={form.movieId}
-              onChange={(e) => setForm({ ...form, movieId: e.target.value })}
-            >
-              {movies.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
-            </select>
+              error={Boolean(errors.movieId)}
+              placeholder="Select movie..."
+              onChange={(val) => {
+                setForm({ ...form, movieId: val });
+                if (errors.movieId) setErrors({ ...errors, movieId: '' });
+              }}
+              options={movies.map((m) => ({ value: String(m.id), label: m.title }))}
+            />
           </FormField>
 
           <FormField label="Cinema & Hall" required error={errors.hallId}>
-            <select
-              className={fieldInputCls(errors.hallId)}
+            <SelectDropdown
+              ariaLabel="Cinema and Hall"
               value={form.hallId}
-              onChange={(e) => setForm({ ...form, hallId: e.target.value })}
-            >
-              {halls.map((h) => <option key={h.id} value={h.id}>{h.cinemaName} — {h.name} ({h.type})</option>)}
-            </select>
+              error={Boolean(errors.hallId)}
+              placeholder="Select cinema & hall..."
+              onChange={(val) => {
+                setForm({ ...form, hallId: val });
+                if (errors.hallId) setErrors({ ...errors, hallId: '' });
+              }}
+              options={halls.map((h) => ({
+                value: String(h.id),
+                label: `${h.cinemaName} — ${h.name} (${h.type})`,
+              }))}
+            />
           </FormField>
 
           <div className="grid grid-cols-2 gap-4">

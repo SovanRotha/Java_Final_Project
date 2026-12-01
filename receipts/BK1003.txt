@@ -1,0 +1,19 @@
+========================================
+         CINEMA BOOKING RECEIPT
+========================================
+Booking ID       : BK1003
+Customer Name    : Demo Customer
+Customer Email   : customer@cinema.com
+----------------------------------------
+Movie            : Spider-Man
+Cinema Location  : Chip Mong Mega Mall
+Date             : 2026-12-02
+Showtime         : 10:00
+Hall             : Hall 2 (3D)
+Selected Seats   : A1, A2
+----------------------------------------
+Ticket Quantity  : 2
+Ticket Price     : $7.00
+Total Price      : $14.00
+Booking Status   : CANCELLED
+========================================
