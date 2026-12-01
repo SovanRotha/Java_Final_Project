@@ -14,6 +14,7 @@ import com.cinema.repository.HallRepository;
 import com.cinema.repository.MovieRepository;
 import com.cinema.repository.SeatRepository;
 import com.cinema.repository.ShowtimeRepository;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -87,6 +88,9 @@ public class ShowtimeService {
 
 	@Transactional
 	public ShowtimeDto createShowtime(ShowtimeRequest req) {
+		if (!LocalDateTime.of(req.showDate(), req.startTime()).isAfter(LocalDateTime.now())) {
+			throw AppException.badRequest("Showtime must be scheduled in the future");
+		}
 		Movie movie = movieRepository.findById(req.movieId())
 				.orElseThrow(() -> AppException.notFound("Movie not found"));
 		Hall hall = hallRepository.findByIdWithCinema(req.hallId())
@@ -101,6 +105,9 @@ public class ShowtimeService {
 
 	@Transactional
 	public ShowtimeDto updateShowtime(Long id, ShowtimeRequest req) {
+		if (!LocalDateTime.of(req.showDate(), req.startTime()).isAfter(LocalDateTime.now())) {
+			throw AppException.badRequest("Showtime must be scheduled in the future");
+		}
 		Showtime s = showtimeRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> AppException.notFound("Showtime not found"));
 		Movie movie = movieRepository.findById(req.movieId())

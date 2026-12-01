@@ -40,4 +40,9 @@ export function getErrorMessage(error, fallback = 'Request failed') {
   return error?.response?.data?.message || error?.message || fallback;
 }
 
+export function getFieldErrors(error) {
+  const data = error?.response?.data?.data;
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+}
+
 export default api;

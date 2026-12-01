@@ -10,10 +10,14 @@ import com.cinema.entity.MovieStatus;
 import com.cinema.entity.Role;
 import com.cinema.entity.Showtime;
 import com.cinema.entity.User;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -30,9 +34,16 @@ public final class CinemaDtos {
 
 	// ----- Auth & Users -----
 	public record RegisterRequest(
-			@NotBlank(message = "Name is required") String name,
-			@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email,
-			@NotBlank(message = "Password is required") @Size(min = 6, message = "Password must be at least 6 characters") String password) {}
+			@NotBlank(message = "Name is required")
+			@Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+			String name,
+			@NotBlank(message = "Email is required")
+			@Email(message = "Invalid email format")
+			@Size(max = 150, message = "Email must be at most 150 characters")
+			String email,
+			@NotBlank(message = "Password is required")
+			@Size(min = 6, max = 100, message = "Password must be at least 6 characters")
+			String password) {}
 
 	public record LoginRequest(
 			@NotBlank(message = "Email is required") @Email(message = "Invalid email format") String email,
@@ -46,10 +57,19 @@ public final class CinemaDtos {
 
 	// ----- Movies -----
 	public record MovieRequest(
-			@NotBlank(message = "Title is required") String title,
-			@NotBlank(message = "Genre is required") String genre,
+			@NotBlank(message = "Title is required")
+			@Size(min = 2, max = 200, message = "Title must be between 2 and 200 characters")
+			String title,
+			@NotBlank(message = "Genre is required")
+			@Size(min = 2, max = 100, message = "Genre must be between 2 and 100 characters")
+			String genre,
+			@Size(max = 2000, message = "Description must be at most 2000 characters")
 			String description,
-			@NotNull(message = "Duration is required") @Positive(message = "Duration must be positive") Integer durationMin,
+			@NotNull(message = "Duration is required")
+			@Positive(message = "Duration must be positive")
+			@Max(value = 500, message = "Duration cannot exceed 500 minutes")
+			Integer durationMin,
+			@Pattern(regexp = "^$|^https?://.+", message = "Poster URL must start with http:// or https://")
 			String posterUrl,
 			MovieStatus status,
 			LocalDate releaseDate) {}
@@ -66,8 +86,12 @@ public final class CinemaDtos {
 
 	// ----- Cinemas & Halls -----
 	public record CinemaRequest(
-			@NotBlank(message = "Cinema name is required") String name,
-			@NotBlank(message = "Address is required") String address) {}
+			@NotBlank(message = "Cinema name is required")
+			@Size(min = 2, max = 100, message = "Cinema name must be between 2 and 100 characters")
+			String name,
+			@NotBlank(message = "Address is required")
+			@Size(min = 5, max = 255, message = "Address must be between 5 and 255 characters")
+			String address) {}
 
 	public record CinemaDto(Long id, String name, String address) {
 		public static CinemaDto from(Cinema c) {
@@ -77,8 +101,12 @@ public final class CinemaDtos {
 
 	public record HallRequest(
 			@NotNull(message = "Cinema is required") Long cinemaId,
-			@NotBlank(message = "Hall name is required") String name,
+			@NotBlank(message = "Hall name is required")
+			@Size(min = 2, max = 50, message = "Hall name must be between 2 and 50 characters")
+			String name,
 			@NotNull(message = "Hall type is required") HallType type,
+			@DecimalMin(value = "0.50", message = "Ticket price must be at least $0.50")
+			@DecimalMax(value = "500.00", message = "Ticket price cannot exceed $500.00")
 			Double ticketPrice) {}
 
 	public record HallDto(Long id, Long cinemaId, String cinemaName, String name, HallType type, Double ticketPrice) {
@@ -125,7 +153,9 @@ public final class CinemaDtos {
 	// ----- Bookings & Dashboard -----
 	public record BookingRequest(
 			@NotNull(message = "Showtime is required") Long showtimeId,
-			@NotEmpty(message = "Please select at least one seat") List<Long> seatIds) {}
+			@NotEmpty(message = "Please select at least one seat")
+			@Size(max = 8, message = "You can select up to 8 seats per booking")
+			List<Long> seatIds) {}
 
 	public record BookingDto(
 			Long id,

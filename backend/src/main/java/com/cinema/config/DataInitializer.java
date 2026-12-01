@@ -84,7 +84,7 @@ public class DataInitializer implements ApplicationRunner {
 				"Action / Sci-Fi",
 				"Earth's mightiest heroes unite across timelines to stop Doctor Doom.",
 				150,
-				"https://placehold.co/400x600/18181b/E50914?text=Avengers%3A+Doomsday",
+				"https://image.tmdb.org/t/p/w780/1zqWkLwC1zLBBBtIWzmkmWeMWnT.jpg",
 				MovieStatus.NOW_SHOWING,
 				LocalDate.now().minusDays(7)));
 		list.add(new Movie(
@@ -92,7 +92,7 @@ public class DataInitializer implements ApplicationRunner {
 				"Action / Adventure",
 				"Peter Parker protects New York while balancing university life.",
 				135,
-				"https://placehold.co/400x600/240b36/E50914?text=Spider-Man",
+				"https://image.tmdb.org/t/p/w780/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
 				MovieStatus.NOW_SHOWING,
 				LocalDate.now().minusDays(4)));
 		list.add(new Movie(
@@ -100,7 +100,7 @@ public class DataInitializer implements ApplicationRunner {
 				"Animation / Family",
 				"Riley enters high school and meets brand-new emotions at Headquarters.",
 				100,
-				"https://placehold.co/400x600/1e1b4b/FACC15?text=Inside+Out+2",
+				"https://image.tmdb.org/t/p/w780/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
 				MovieStatus.NOW_SHOWING,
 				LocalDate.now().minusDays(14)));
 		list.add(new Movie(
@@ -108,7 +108,7 @@ public class DataInitializer implements ApplicationRunner {
 				"Sci-Fi / Drama",
 				"Paul Atreides faces the fate of his galactic empire across Arrakis.",
 				165,
-				"https://placehold.co/400x600/271c19/F59E0B?text=Dune%3A+Part+Three",
+				"https://image.tmdb.org/t/p/w780/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
 				MovieStatus.UPCOMING,
 				LocalDate.now().plusDays(14)));
 		return movieRepository.saveAll(list);
