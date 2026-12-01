@@ -1,14 +1,12 @@
 package com.cinema.service;
 
-import com.cinema.dto.CatalogDtos.ShowtimeDto;
-import com.cinema.dto.CatalogDtos.ShowtimeRequest;
-import com.cinema.dto.CatalogDtos.ShowtimeSeatDto;
+import com.cinema.dto.CinemaDtos.SeatStatusDto;
+import com.cinema.dto.CinemaDtos.ShowtimeDto;
+import com.cinema.dto.CinemaDtos.ShowtimeRequest;
 import com.cinema.entity.Hall;
 import com.cinema.entity.Movie;
-import com.cinema.entity.MovieStatus;
 import com.cinema.entity.Seat;
 import com.cinema.entity.Showtime;
-import com.cinema.entity.User;
 import com.cinema.exception.AppException;
 import com.cinema.repository.BookingRepository;
 import com.cinema.repository.BookingSeatRepository;
@@ -16,15 +14,14 @@ import com.cinema.repository.HallRepository;
 import com.cinema.repository.MovieRepository;
 import com.cinema.repository.SeatRepository;
 import com.cinema.repository.ShowtimeRepository;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Manages movie showtimes and checks which seats are available.
+ */
 @Service
 @Transactional(readOnly = true)
 public class ShowtimeService {
@@ -35,7 +32,6 @@ public class ShowtimeService {
 	private final SeatRepository seatRepository;
 	private final BookingSeatRepository bookingSeatRepository;
 	private final BookingRepository bookingRepository;
-	private final AdminLogService adminLogService;
 
 	public ShowtimeService(
 			ShowtimeRepository showtimeRepository,
@@ -43,131 +39,97 @@ public class ShowtimeService {
 			HallRepository hallRepository,
 			SeatRepository seatRepository,
 			BookingSeatRepository bookingSeatRepository,
-			BookingRepository bookingRepository,
-			AdminLogService adminLogService) {
+			BookingRepository bookingRepository) {
 		this.showtimeRepository = showtimeRepository;
 		this.movieRepository = movieRepository;
 		this.hallRepository = hallRepository;
 		this.seatRepository = seatRepository;
 		this.bookingSeatRepository = bookingSeatRepository;
 		this.bookingRepository = bookingRepository;
-		this.adminLogService = adminLogService;
 	}
 
-	public List<ShowtimeDto> listAll(Long cinemaId, LocalDate showDate) {
-		return showtimeRepository.findAllWithDetails().stream()
-				.filter(s -> cinemaId == null || s.getHall().getCinema().getId().equals(cinemaId))
-				.filter(s -> showDate == null || s.getShowDate().equals(showDate))
-				.map(ShowtimeDto::from)
-				.toList();
-	}
-
-	public ShowtimeDto getById(Long id) {
-		Showtime st = showtimeRepository.findByIdWithDetails(id)
-				.orElseThrow(() -> AppException.notFound("Showtime not found"));
-		return ShowtimeDto.from(st);
+	public List<ShowtimeDto> listAll() {
+		List<ShowtimeDto> list = new ArrayList<>();
+		for (Showtime s : showtimeRepository.findAllWithDetails()) {
+			list.add(ShowtimeDto.from(s));
+		}
+		return list;
 	}
 
 	public List<ShowtimeDto> listByMovie(Long movieId) {
-		if (!movieRepository.existsById(movieId)) {
-			throw AppException.notFound("Movie not found");
+		List<ShowtimeDto> list = new ArrayList<>();
+		for (Showtime s : showtimeRepository.findByMovieIdWithDetails(movieId)) {
+			list.add(ShowtimeDto.from(s));
 		}
-		return showtimeRepository.findByMovieIdWithDetails(movieId).stream()
-				.map(ShowtimeDto::from)
-				.toList();
+		return list;
 	}
 
-	public List<ShowtimeSeatDto> getShowtimeSeats(Long showtimeId) {
-		Showtime st = showtimeRepository.findByIdWithDetails(showtimeId)
+	public ShowtimeDto getById(Long id) {
+		Showtime s = showtimeRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> AppException.notFound("Showtime not found"));
-		List<Seat> hallSeats = seatRepository.findByHallIdOrderByRowLabelAscSeatNumberAsc(st.getHall().getId());
-		Set<Long> bookedIds = new HashSet<>(bookingSeatRepository.findActiveSeatIdsByShowtimeId(showtimeId));
+		return ShowtimeDto.from(s);
+	}
 
-		return hallSeats.stream()
-				.map(seat -> new ShowtimeSeatDto(
-						seat.getId(),
-						seat.getSeatLabel(),
-						seat.getRowLabel(),
-						seat.getSeatNumber(),
-						!bookedIds.contains(seat.getId())))
-				.toList();
+	public List<SeatStatusDto> getSeats(Long showtimeId) {
+		Showtime showtime = showtimeRepository.findByIdWithDetails(showtimeId)
+				.orElseThrow(() -> AppException.notFound("Showtime not found"));
+
+		List<Seat> hallSeats = seatRepository.findByHallIdOrderByIdAsc(showtime.getHall().getId());
+		List<Long> bookedSeatIds = bookingSeatRepository.findBookedSeatIdsByShowtimeId(showtimeId);
+
+		List<SeatStatusDto> result = new ArrayList<>();
+		for (Seat seat : hallSeats) {
+			boolean available = !bookedSeatIds.contains(seat.getId());
+			result.add(new SeatStatusDto(seat.getId(), seat.getSeatLabel(), available));
+		}
+		return result;
 	}
 
 	@Transactional
-	public ShowtimeDto createShowtime(User admin, ShowtimeRequest req) {
+	public ShowtimeDto createShowtime(ShowtimeRequest req) {
 		Movie movie = movieRepository.findById(req.movieId())
 				.orElseThrow(() -> AppException.notFound("Movie not found"));
-		if (movie.getStatus() == MovieStatus.ARCHIVED) {
-			throw AppException.badRequest("Cannot schedule showtimes for an archived movie");
-		}
 		Hall hall = hallRepository.findByIdWithCinema(req.hallId())
 				.orElseThrow(() -> AppException.notFound("Hall not found"));
 
-		validateNoOverlap(null, hall.getId(), movie.getDurationMin(), req);
-
-		Showtime st = new Showtime();
-		st.setMovie(movie);
-		st.setHall(hall);
-		st.setShowDate(req.showDate());
-		st.setStartTime(req.startTime());
-		Showtime saved = showtimeRepository.save(st);
-
-		adminLogService.log(admin, "CREATE_SHOWTIME",
-				"Scheduled " + movie.getTitle() + " in " + hall.getCinema().getName() + " - " + hall.getName()
-						+ " on " + req.showDate() + " at " + req.startTime());
+		if (showtimeRepository.existsByHallIdAndShowDateAndStartTime(hall.getId(), req.showDate(), req.startTime())) {
+			throw AppException.conflict("This hall already has a showtime at that date and time");
+		}
+		Showtime saved = showtimeRepository.save(new Showtime(movie, hall, req.showDate(), req.startTime()));
 		return ShowtimeDto.from(saved);
 	}
 
 	@Transactional
-	public ShowtimeDto updateShowtime(User admin, Long id, ShowtimeRequest req) {
-		Showtime st = showtimeRepository.findByIdWithDetails(id)
+	public ShowtimeDto updateShowtime(Long id, ShowtimeRequest req) {
+		Showtime s = showtimeRepository.findByIdWithDetails(id)
 				.orElseThrow(() -> AppException.notFound("Showtime not found"));
 		Movie movie = movieRepository.findById(req.movieId())
 				.orElseThrow(() -> AppException.notFound("Movie not found"));
 		Hall hall = hallRepository.findByIdWithCinema(req.hallId())
 				.orElseThrow(() -> AppException.notFound("Hall not found"));
 
-		validateNoOverlap(id, hall.getId(), movie.getDurationMin(), req);
+		boolean slotChanged = !s.getHall().getId().equals(hall.getId())
+				|| !s.getShowDate().equals(req.showDate())
+				|| !s.getStartTime().equals(req.startTime());
+		if (slotChanged && showtimeRepository.existsByHallIdAndShowDateAndStartTime(hall.getId(), req.showDate(), req.startTime())) {
+			throw AppException.conflict("This hall already has a showtime at that date and time");
+		}
 
-		st.setMovie(movie);
-		st.setHall(hall);
-		st.setShowDate(req.showDate());
-		st.setStartTime(req.startTime());
-		Showtime saved = showtimeRepository.save(st);
-		adminLogService.log(admin, "UPDATE_SHOWTIME", "Updated showtime #" + saved.getId());
-		return ShowtimeDto.from(saved);
+		s.setMovie(movie);
+		s.setHall(hall);
+		s.setShowDate(req.showDate());
+		s.setStartTime(req.startTime());
+		return ShowtimeDto.from(showtimeRepository.save(s));
 	}
 
 	@Transactional
-	public void deleteShowtime(User admin, Long id) {
-		Showtime st = showtimeRepository.findByIdWithDetails(id)
-				.orElseThrow(() -> AppException.notFound("Showtime not found"));
+	public void deleteShowtime(Long id) {
+		if (!showtimeRepository.existsById(id)) {
+			throw AppException.notFound("Showtime not found");
+		}
 		if (bookingRepository.existsByShowtimeId(id)) {
-			throw AppException.conflict("Cannot delete showtime with existing bookings");
+			throw AppException.conflict("Cannot delete a showtime that already has bookings");
 		}
-		showtimeRepository.delete(st);
-		adminLogService.log(admin, "DELETE_SHOWTIME", "Deleted showtime #" + id);
-	}
-
-	private void validateNoOverlap(Long excludeId, Long hallId, int durationMin, ShowtimeRequest req) {
-		LocalDateTime newStart = LocalDateTime.of(req.showDate(), req.startTime());
-		LocalDateTime newEnd = newStart.plusMinutes(durationMin);
-
-		List<Showtime> candidates = new ArrayList<>();
-		candidates.addAll(showtimeRepository.findByHallIdAndShowDateWithMovie(hallId, req.showDate().minusDays(1)));
-		candidates.addAll(showtimeRepository.findByHallIdAndShowDateWithMovie(hallId, req.showDate()));
-		candidates.addAll(showtimeRepository.findByHallIdAndShowDateWithMovie(hallId, req.showDate().plusDays(1)));
-
-		for (Showtime existing : candidates) {
-			if (excludeId != null && existing.getId().equals(excludeId)) {
-				continue;
-			}
-			LocalDateTime existingStart = LocalDateTime.of(existing.getShowDate(), existing.getStartTime());
-			LocalDateTime existingEnd = existingStart.plusMinutes(existing.getMovie().getDurationMin());
-			if (newStart.isBefore(existingEnd) && existingStart.isBefore(newEnd)) {
-				throw AppException.conflict(
-						"Showtime overlaps with \"" + existing.getMovie().getTitle() + "\" at " + existing.getStartTime());
-			}
-		}
+		showtimeRepository.deleteById(id);
 	}
 }

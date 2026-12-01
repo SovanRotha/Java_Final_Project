@@ -7,22 +7,14 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import java.time.Instant;
 import java.time.LocalDate;
-import org.hibernate.annotations.Check;
 
+/**
+ * Represents a movie shown in the cinema.
+ */
 @Entity
-@Table(
-		name = "movies",
-		indexes = {
-			@Index(name = "idx_movies_status", columnList = "status"),
-			@Index(name = "idx_movies_title", columnList = "title")
-		}
-)
-@Check(constraints = "duration_min > 0")
+@Table(name = "movies")
 public class Movie {
 
 	@Id
@@ -31,6 +23,9 @@ public class Movie {
 
 	@Column(nullable = false, length = 200)
 	private String title;
+
+	@Column(nullable = false, length = 100)
+	private String genre = "Action";
 
 	@Column(columnDefinition = "TEXT")
 	private String description;
@@ -48,14 +43,16 @@ public class Movie {
 	@Column(name = "release_date")
 	private LocalDate releaseDate;
 
-	@Column(name = "created_at", nullable = false, updatable = false)
-	private Instant createdAt;
+	public Movie() {}
 
-	@PrePersist
-	void onCreate() {
-		if (createdAt == null) {
-			createdAt = Instant.now();
-		}
+	public Movie(String title, String genre, String description, Integer durationMin, String posterUrl, MovieStatus status, LocalDate releaseDate) {
+		this.title = title;
+		this.genre = genre;
+		this.description = description;
+		this.durationMin = durationMin;
+		this.posterUrl = posterUrl;
+		this.status = status;
+		this.releaseDate = releaseDate;
 	}
 
 	public Long getId() { return id; }
@@ -63,6 +60,9 @@ public class Movie {
 
 	public String getTitle() { return title; }
 	public void setTitle(String title) { this.title = title; }
+
+	public String getGenre() { return genre; }
+	public void setGenre(String genre) { this.genre = genre; }
 
 	public String getDescription() { return description; }
 	public void setDescription(String description) { this.description = description; }
@@ -78,7 +78,4 @@ public class Movie {
 
 	public LocalDate getReleaseDate() { return releaseDate; }
 	public void setReleaseDate(LocalDate releaseDate) { this.releaseDate = releaseDate; }
-
-	public Instant getCreatedAt() { return createdAt; }
-	public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

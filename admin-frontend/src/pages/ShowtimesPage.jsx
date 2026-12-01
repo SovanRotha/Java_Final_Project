@@ -4,7 +4,6 @@ import { hallsApi, moviesApi, showtimesApi } from '../api/adminApi';
 import { getErrorMessage } from '../api/client';
 import Badge from '../components/Badge';
 import ConfirmDialog from '../components/ConfirmDialog';
-import DataTable from '../components/DataTable';
 import FormField, { inputCls } from '../components/FormField';
 import Modal from '../components/Modal';
 import Spinner from '../components/Spinner';
@@ -19,7 +18,6 @@ export default function ShowtimesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ movieId: '', hallId: '', showDate: '', startTime: '14:00' });
-  const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const load = () => {
@@ -27,7 +25,7 @@ export default function ShowtimesPage() {
     Promise.all([showtimesApi.list(), moviesApi.list(), hallsApi.list()])
       .then(([s, m, h]) => {
         setShowtimes(s);
-        setMovies(m.filter((x) => x.status !== 'ARCHIVED'));
+        setMovies(m);
         setHalls(h);
       })
       .catch((err) => toast.error(getErrorMessage(err)))
@@ -59,7 +57,6 @@ export default function ShowtimesPage() {
     if (!form.movieId || !form.hallId || !form.showDate || !form.startTime) {
       return toast.error('All fields are required');
     }
-    setSaving(true);
     const payload = {
       movieId: Number(form.movieId),
       hallId: Number(form.hallId),
@@ -72,14 +69,12 @@ export default function ShowtimesPage() {
         toast.success('Showtime updated');
       } else {
         await showtimesApi.create(payload);
-        toast.success('Showtime created');
+        toast.success('Showtime added');
       }
       setModalOpen(false);
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -94,34 +89,12 @@ export default function ShowtimesPage() {
     }
   };
 
-  const columns = [
-    { header: 'Movie', render: (s) => <span className="font-semibold text-zinc-900">{s.movieTitle}</span> },
-    { header: 'Cinema', key: 'cinemaName' },
-    { header: 'Hall', render: (s) => <span className="flex items-center gap-2">{s.hallName} <Badge value={s.hallType} /></span> },
-    { header: 'Date', key: 'showDate' },
-    { header: 'Start Time', render: (s) => String(s.startTime).slice(0, 5) },
-    { header: 'Price', render: (s) => `$${Number(s.ticketPrice).toFixed(2)}` },
-    {
-      header: 'Actions',
-      render: (s) => (
-        <div className="flex gap-2">
-          <button onClick={() => openEdit(s)} className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100">
-            <Pencil className="h-4 w-4" />
-          </button>
-          <button onClick={() => setDeleteTarget(s)} className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50">
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-zinc-900">Showtime Management</h2>
-          <p className="text-sm text-zinc-500">Schedule movie screenings with automatic overlap checks</p>
+          <h2 className="text-2xl font-bold">Showtime Management</h2>
+          <p className="text-sm text-zinc-400">Assign movies and halls to dates and times</p>
         </div>
         <button onClick={openCreate} className="flex items-center gap-2 rounded-xl bg-[#E50914] px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
           <Plus className="h-4 w-4" /> Add Showtime
@@ -131,14 +104,50 @@ export default function ShowtimesPage() {
       {loading ? (
         <Spinner />
       ) : (
-        <DataTable columns={columns} data={showtimes} searchKeys={['movieTitle', 'cinemaName', 'hallName', 'showDate']} />
+        <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#202027]">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+              <tr>
+                <th className="px-5 py-3.5">Movie</th>
+                <th className="px-5 py-3.5">Cinema & Hall</th>
+                <th className="px-5 py-3.5">Date</th>
+                <th className="px-5 py-3.5">Time</th>
+                <th className="px-5 py-3.5">Price</th>
+                <th className="px-5 py-3.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-800">
+              {showtimes.map((s) => (
+                <tr key={s.id} className="hover:bg-zinc-800/40">
+                  <td className="px-5 py-3.5 font-semibold text-white">{s.movieTitle}</td>
+                  <td className="px-5 py-3.5 text-zinc-300">
+                    {s.cinemaName} · {s.hallName} <Badge value={s.hallType} />
+                  </td>
+                  <td className="px-5 py-3.5 text-zinc-300">{s.showDate}</td>
+                  <td className="px-5 py-3.5 text-zinc-300">{String(s.startTime).slice(0, 5)}</td>
+                  <td className="px-5 py-3.5 font-semibold text-[#E50914]">${Number(s.ticketPrice).toFixed(2)}</td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex gap-2">
+                      <button onClick={() => openEdit(s)} className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-white">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => setDeleteTarget(s)} className="rounded-lg border border-red-800 p-1.5 text-red-400 hover:bg-red-950">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <Modal open={modalOpen} title={editing ? 'Edit Showtime' : 'Add Showtime'} onClose={() => setModalOpen(false)}>
         <form onSubmit={handleSave} className="space-y-4">
           <FormField label="Movie" required>
             <select className={inputCls} value={form.movieId} onChange={(e) => setForm({ ...form, movieId: e.target.value })}>
-              {movies.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.durationMin}m)</option>)}
+              {movies.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
             </select>
           </FormField>
           <FormField label="Cinema & Hall" required>
@@ -147,7 +156,7 @@ export default function ShowtimesPage() {
             </select>
           </FormField>
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Show Date" required>
+            <FormField label="Date" required>
               <input type="date" className={inputCls} value={form.showDate} onChange={(e) => setForm({ ...form, showDate: e.target.value })} />
             </FormField>
             <FormField label="Start Time" required>
@@ -155,10 +164,8 @@ export default function ShowtimesPage() {
             </FormField>
           </div>
           <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-zinc-300 px-4 py-2 text-sm">Cancel</button>
-            <button type="submit" disabled={saving} className="rounded-xl bg-[#E50914] px-4 py-2 text-sm font-semibold text-white">
-              {saving ? 'Saving...' : 'Save Showtime'}
-            </button>
+            <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-zinc-700 px-4 py-2 text-sm">Cancel</button>
+            <button type="submit" className="rounded-xl bg-[#E50914] px-4 py-2 text-sm font-semibold text-white">Save Showtime</button>
           </div>
         </form>
       </Modal>

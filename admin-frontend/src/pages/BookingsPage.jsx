@@ -4,7 +4,6 @@ import { bookingsApi } from '../api/adminApi';
 import { getErrorMessage } from '../api/client';
 import Badge from '../components/Badge';
 import ConfirmDialog from '../components/ConfirmDialog';
-import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import Spinner from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
@@ -14,7 +13,7 @@ export default function BookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
-  const [statusTarget, setStatusTarget] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -26,109 +25,99 @@ export default function BookingsPage() {
 
   useEffect(() => { load(); }, []);
 
-  const handleStatusChange = async () => {
-    const next = statusTarget.status === 'CONFIRMED' ? 'CANCELLED' : 'CONFIRMED';
+  const handleCancel = async () => {
     try {
-      await bookingsApi.updateStatus(statusTarget.id, next);
-      toast.success(`Booking marked ${next}`);
-      setStatusTarget(null);
+      await bookingsApi.cancel(cancelTarget.id);
+      toast.success(`Booking ${cancelTarget.bookingCode} cancelled`);
+      setCancelTarget(null);
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
   };
 
-  const columns = [
-    { header: 'Booking ID', render: (b) => <span className="font-bold text-zinc-900">{b.bookingCode}</span> },
-    { header: 'Customer', render: (b) => <div><p className="font-medium text-zinc-900">{b.userName}</p><p className="text-xs text-zinc-500">{b.userEmail}</p></div> },
-    { header: 'Movie', render: (b) => b.showtime?.movieTitle },
-    { header: 'Cinema & Hall', render: (b) => `${b.showtime?.cinemaName} · ${b.showtime?.hallName} (${b.showtime?.hallType})` },
-    { header: 'Seats', render: (b) => b.seats?.map((s) => s.seatLabel).join(', ') },
-    { header: 'Total', render: (b) => <span className="font-semibold">${Number(b.total).toFixed(2)}</span> },
-    { header: 'Status', render: (b) => <Badge value={b.status} /> },
-    {
-      header: 'Actions',
-      render: (b) => (
-        <div className="flex gap-2">
-          <button onClick={() => setDetail(b)} className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-zinc-100" title="View details">
-            <Eye className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => setStatusTarget(b)}
-            className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold hover:bg-zinc-100"
-          >
-            {b.status === 'CONFIRMED' ? 'Cancel' : 'Restore'}
-          </button>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-900">Booking Management</h2>
-        <p className="text-sm text-zinc-500">Inspect customer tickets, snacks, and manage booking status</p>
+        <h2 className="text-2xl font-bold">Booking Management</h2>
+        <p className="text-sm text-zinc-400">View all customer bookings, inspect details, and cancel bookings</p>
       </div>
 
       {loading ? (
         <Spinner />
+      ) : bookings.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-zinc-800 bg-[#202027] p-12 text-center text-zinc-400">
+          No bookings recorded yet.
+        </div>
       ) : (
-        <DataTable
-          columns={columns}
-          data={bookings}
-          searchKeys={['bookingCode', 'userName', 'userEmail', (b) => b.showtime?.movieTitle]}
-          filterConfig={{
-            key: 'status',
-            allLabel: 'All Statuses',
-            options: [
-              { value: 'CONFIRMED', label: 'Confirmed' },
-              { value: 'CANCELLED', label: 'Cancelled' },
-            ],
-          }}
-        />
+        <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-[#202027]">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+              <tr>
+                <th className="px-5 py-3.5">Booking ID</th>
+                <th className="px-5 py-3.5">Customer</th>
+                <th className="px-5 py-3.5">Movie</th>
+                <th className="px-5 py-3.5">Seats</th>
+                <th className="px-5 py-3.5">Total</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-800">
+              {bookings.map((b) => (
+                <tr key={b.id} className="hover:bg-zinc-800/40">
+                  <td className="px-5 py-3.5 font-bold text-[#E50914]">{b.bookingCode}</td>
+                  <td className="px-5 py-3.5">
+                    <p className="font-semibold text-white">{b.userName}</p>
+                    <p className="text-xs text-zinc-400">{b.userEmail}</p>
+                  </td>
+                  <td className="px-5 py-3.5 text-zinc-200">{b.movieTitle}</td>
+                  <td className="px-5 py-3.5 font-semibold text-yellow-400">{b.seatLabels}</td>
+                  <td className="px-5 py-3.5 font-semibold text-white">${Number(b.totalPrice).toFixed(2)}</td>
+                  <td className="px-5 py-3.5"><Badge value={b.status} /></td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex gap-2">
+                      <button onClick={() => setDetail(b)} className="rounded-lg border border-zinc-700 p-1.5 text-zinc-300 hover:border-white" title="View details">
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      {b.status === 'CONFIRMED' && (
+                        <button
+                          onClick={() => setCancelTarget(b)}
+                          className="rounded-lg bg-[#E50914] px-3 py-1 text-xs font-semibold text-white hover:bg-red-700"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      <Modal open={Boolean(detail)} title={`Booking ${detail?.bookingCode}`} onClose={() => setDetail(null)}>
+      <Modal open={Boolean(detail)} title={`Booking Details (${detail?.bookingCode})`} onClose={() => setDetail(null)}>
         {detail && (
-          <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-zinc-50 p-4">
-              <div><p className="text-xs text-zinc-500">Customer</p><p className="font-semibold">{detail.userName}</p></div>
-              <div><p className="text-xs text-zinc-500">Status</p><Badge value={detail.status} /></div>
-              <div><p className="text-xs text-zinc-500">Movie</p><p className="font-semibold">{detail.showtime?.movieTitle}</p></div>
-              <div><p className="text-xs text-zinc-500">Showtime</p><p className="font-semibold">{detail.showtime?.showDate} {String(detail.showtime?.startTime).slice(0, 5)}</p></div>
-              <div><p className="text-xs text-zinc-500">Seats ({detail.ticketQuantity})</p><p className="font-semibold">{detail.seats?.map((s) => s.seatLabel).join(', ')}</p></div>
-              <div><p className="text-xs text-zinc-500">Payment</p><p className="font-semibold">{detail.paymentMethod} ({detail.payment?.status})</p></div>
-            </div>
-            {detail.snacks?.length > 0 && (
-              <div>
-                <p className="mb-1.5 font-semibold text-zinc-800">Snacks & Drinks</p>
-                <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 px-3">
-                  {detail.snacks.map((sn) => (
-                    <div key={sn.id} className="flex justify-between py-2">
-                      <span>{sn.itemName} × {sn.quantity}</span>
-                      <span className="font-medium">${Number(sn.lineTotal).toFixed(2)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div className="flex justify-between border-t pt-3 text-base font-bold">
-              <span>Total</span>
-              <span className="text-[#E50914]">${Number(detail.total).toFixed(2)}</span>
-            </div>
+          <div className="space-y-3 text-sm divide-y divide-zinc-800">
+            <div className="flex justify-between pb-2"><span className="text-zinc-400">Customer</span><span className="font-semibold">{detail.userName} ({detail.userEmail})</span></div>
+            <div className="flex justify-between py-2"><span className="text-zinc-400">Movie</span><span className="font-semibold">{detail.movieTitle}</span></div>
+            <div className="flex justify-between py-2"><span className="text-zinc-400">Cinema & Hall</span><span>{detail.cinemaName} · {detail.hallName} ({detail.hallType})</span></div>
+            <div className="flex justify-between py-2"><span className="text-zinc-400">Showtime</span><span>{detail.showDate} {String(detail.startTime).slice(0, 5)}</span></div>
+            <div className="flex justify-between py-2"><span className="text-zinc-400">Seats ({detail.ticketQuantity})</span><span className="font-bold text-yellow-400">{detail.seatLabels}</span></div>
+            <div className="flex justify-between py-2"><span className="text-zinc-400">Status</span><Badge value={detail.status} /></div>
+            <div className="flex justify-between pt-3 text-base font-bold"><span>Total Price</span><span className="text-[#E50914]">${Number(detail.totalPrice).toFixed(2)}</span></div>
           </div>
         )}
       </Modal>
 
       <ConfirmDialog
-        open={Boolean(statusTarget)}
-        title="Update Booking Status"
-        message={`Change ${statusTarget?.bookingCode} to ${statusTarget?.status === 'CONFIRMED' ? 'CANCELLED (releases seats & refunds paid payment)' : 'CONFIRMED'}?`}
-        confirmLabel="Confirm Change"
-        danger={statusTarget?.status === 'CONFIRMED'}
-        onConfirm={handleStatusChange}
-        onCancel={() => setStatusTarget(null)}
+        open={Boolean(cancelTarget)}
+        title="Cancel Booking?"
+        message={`Cancel ${cancelTarget?.bookingCode}? Seats (${cancelTarget?.seatLabels}) will be released immediately.`}
+        confirmLabel="Yes, Cancel"
+        onConfirm={handleCancel}
+        onCancel={() => setCancelTarget(null)}
       />
     </div>
   );

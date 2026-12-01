@@ -8,26 +8,17 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
 import java.time.Instant;
-import org.hibernate.annotations.Check;
 
+/**
+ * Stores a customer's ticket booking.
+ */
 @Entity
-@Table(
-		name = "bookings",
-		indexes = {
-			@Index(name = "idx_bookings_user_id", columnList = "user_id"),
-			@Index(name = "idx_bookings_showtime_id", columnList = "showtime_id"),
-			@Index(name = "idx_bookings_status", columnList = "status"),
-			@Index(name = "idx_bookings_created_at", columnList = "created_at")
-		}
-)
-@Check(constraints = "ticket_quantity > 0 AND ticket_price > 0 AND ticket_total >= 0 AND snack_total >= 0 AND total >= 0")
+@Table(name = "bookings")
 public class Booking {
 
 	@Id
@@ -42,24 +33,17 @@ public class Booking {
 	@JoinColumn(name = "showtime_id", nullable = false)
 	private Showtime showtime;
 
+	@Column(name = "seat_labels", nullable = false, length = 255)
+	private String seatLabels;
+
 	@Column(name = "ticket_quantity", nullable = false)
 	private Integer ticketQuantity;
 
-	@Column(name = "ticket_price", nullable = false, precision = 6, scale = 2)
-	private BigDecimal ticketPrice;
+	@Column(name = "ticket_price", nullable = false)
+	private Double ticketPrice;
 
-	@Column(name = "ticket_total", nullable = false, precision = 8, scale = 2)
-	private BigDecimal ticketTotal;
-
-	@Column(name = "snack_total", nullable = false, precision = 8, scale = 2)
-	private BigDecimal snackTotal;
-
-	@Column(nullable = false, precision = 8, scale = 2)
-	private BigDecimal total;
-
-	@Enumerated(EnumType.STRING)
-	@Column(name = "payment_method", nullable = false, length = 20)
-	private PaymentMethod paymentMethod;
+	@Column(name = "total_price", nullable = false)
+	private Double totalPrice;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
@@ -67,6 +51,8 @@ public class Booking {
 
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
+
+	public Booking() {}
 
 	@PrePersist
 	void onCreate() {
@@ -84,23 +70,17 @@ public class Booking {
 	public Showtime getShowtime() { return showtime; }
 	public void setShowtime(Showtime showtime) { this.showtime = showtime; }
 
+	public String getSeatLabels() { return seatLabels; }
+	public void setSeatLabels(String seatLabels) { this.seatLabels = seatLabels; }
+
 	public Integer getTicketQuantity() { return ticketQuantity; }
 	public void setTicketQuantity(Integer ticketQuantity) { this.ticketQuantity = ticketQuantity; }
 
-	public BigDecimal getTicketPrice() { return ticketPrice; }
-	public void setTicketPrice(BigDecimal ticketPrice) { this.ticketPrice = ticketPrice; }
+	public Double getTicketPrice() { return ticketPrice; }
+	public void setTicketPrice(Double ticketPrice) { this.ticketPrice = ticketPrice; }
 
-	public BigDecimal getTicketTotal() { return ticketTotal; }
-	public void setTicketTotal(BigDecimal ticketTotal) { this.ticketTotal = ticketTotal; }
-
-	public BigDecimal getSnackTotal() { return snackTotal; }
-	public void setSnackTotal(BigDecimal snackTotal) { this.snackTotal = snackTotal; }
-
-	public BigDecimal getTotal() { return total; }
-	public void setTotal(BigDecimal total) { this.total = total; }
-
-	public PaymentMethod getPaymentMethod() { return paymentMethod; }
-	public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
+	public Double getTotalPrice() { return totalPrice; }
+	public void setTotalPrice(Double totalPrice) { this.totalPrice = totalPrice; }
 
 	public BookingStatus getStatus() { return status; }
 	public void setStatus(BookingStatus status) { this.status = status; }

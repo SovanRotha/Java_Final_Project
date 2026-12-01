@@ -1,57 +1,46 @@
-# Cinema Booking Management System
+# Simple Cinema Booking Management System
 
-University project: Spring Boot REST API + two separate React frontends sharing one PostgreSQL (Neon) database, served on the same origin under `/customer` and `/admin`.
+Beginner-friendly university project built with **Java 21 + Spring Boot** and two clean **React + Tailwind** portals (`/customer` and `/admin`) sharing a PostgreSQL database.
 
 ```text
 Java final/
-├── backend/          Spring Boot 4.2 · Java 21 · JPA · PostgreSQL   → http://localhost:8080/api
-├── admin-frontend/   React · Vite · Tailwind (Admin UI)             → http://localhost:8080/admin
-└── user-frontend/    React · Vite · Tailwind (Customer UI)          → http://localhost:8080/customer
+├── backend/          Spring Boot REST API + static portal host  → http://localhost:8080
+├── user-frontend/    Customer Portal (8 pages)                  → http://localhost:8080/customer
+└── admin-frontend/   Admin Portal (7 pages)                     → http://localhost:8080/admin
 ```
 
 ## Quick Start
-
-Build both React portals into Spring Boot and start one server on port `8080`:
 
 ```bash
 ./build-portals.sh
 cd backend && ./gradlew bootRun
 ```
 
-Then open:
-- **Customer Portal:** `http://localhost:8080/customer` (also `/` redirects here)
+Open:
+- **Customer Portal:** `http://localhost:8080/customer`
 - **Admin Portal:** `http://localhost:8080/admin`
-- **REST API:** `http://localhost:8080/api`
 
-Optional hot-reload dev servers (proxied to `http://localhost:8080/api`):
+## Demo Accounts
 
-```bash
-cd admin-frontend && npm run dev   # http://localhost:5173/admin/
-cd user-frontend && npm run dev    # http://localhost:5174/customer/
-```
+| Role  | Email                 | Password       | Portal      |
+|-------|-----------------------|----------------|-------------|
+| ADMIN | `admin@cinema.com`    | `Admin123!`    | `/admin`    |
+| USER  | `customer@cinema.com` | `Customer123!` | `/customer` |
 
-## Demo Accounts (seeded on first start)
+## Database Tables (8 Tables)
 
-| Role  | Email                 | Password       | Portal     |
-|-------|-----------------------|----------------|------------|
-| ADMIN | `admin@cinema.com`    | `Admin123!`    | `/admin`   |
-| USER  | `customer@cinema.com` | `Customer123!` | `/customer`|
+1. `users`
+2. `movies`
+3. `cinemas`
+4. `halls` (`2D` $5, `3D` $7, `VIP` $12)
+5. `seats` (`A1–D6` for 2D/3D, `V1–V8` for VIP)
+6. `showtimes`
+7. `bookings`
+8. `booking_seats`
 
-Customers can also register. New accounts always get role `USER`. Admins are created manually (seeded).
+## Four-Member Team Split
 
-## Backend
-
-- Layered packages: `com.cinema.{controller, service, repository, entity, dto, exception, config}`
-- 13 tables: `users`, `user_sessions`, `movies`, `cinemas`, `halls`, `seats`, `showtimes`, `snack_items`, `bookings`, `booking_seats`, `booking_snacks`, `payments`, `admin_logs`
-- Response format: `{ "success": true, "message": "...", "data": {} }`
-- Auth: BCrypt passwords + a simple session token (`X-Session-Token` header). No Spring Security, no JWT.
-- Role and ownership checks live in the service layer (`AuthService.requireAdmin`, `requireActiveUser`).
-
-API smoke test (40 checks, needs a running backend):
-
-```bash
-cd backend && ./api-smoke-test.sh http://localhost:8080/api
-```
-
-> [!WARNING]
-> Simplified role handling is for a school prototype only. It is not secure enough for a public production system.
+1. **Member 1 (Auth & Customers):** `User`, `AuthService`, `AuthController`, Login/Register & Admin Customers pages.
+2. **Member 2 (Movies, Cinemas & Halls):** `Movie`, `Cinema`, `Hall`, `Seat`, `CatalogService`, `MovieController`, `CinemaHallController`, Movies & Cinemas/Halls pages.
+3. **Member 3 (Showtimes & Seats):** `Showtime`, `ShowtimeService`, `ShowtimeController`, `SeatGrid`, `BookTicketPage`, Admin Showtimes page.
+4. **Member 4 (Bookings, Receipt & Dashboard):** `Booking`, `BookingSeat`, `BookingService`, `BookingController`, `AdminController`, Summary/Receipt/My Bookings & Admin Dashboard/Bookings pages.

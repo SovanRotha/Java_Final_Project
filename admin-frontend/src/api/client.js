@@ -2,16 +2,23 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-// Shared Axios client that attaches X-Session-Token and handles 401 expiry
+// Sends X-User-Id header for simple school-project admin checks
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('admin_token');
-  if (token) {
-    config.headers['X-Session-Token'] = token;
+  try {
+    const raw = localStorage.getItem('admin_user');
+    if (raw) {
+      const user = JSON.parse(raw);
+      if (user?.id) {
+        config.headers['X-User-Id'] = String(user.id);
+      }
+    }
+  } catch {
+    // ignore invalid storage
   }
   return config;
 });
@@ -20,7 +27,6 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
-      localStorage.removeItem('admin_token');
       localStorage.removeItem('admin_user');
       if (window.location.pathname !== '/admin/login') {
         window.location.href = '/admin/login';

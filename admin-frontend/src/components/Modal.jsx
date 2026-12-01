@@ -12,11 +12,11 @@ export default function Modal({ open, title, onClose, children, maxWidth = 'max-
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-      <div className={`w-full ${maxWidth} rounded-2xl bg-white shadow-2xl border border-zinc-200 max-h-[90vh] flex flex-col`}>
-        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
-          <h3 className="text-lg font-semibold text-zinc-900">{title}</h3>
-          <button onClick={onClose} className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div className={`w-full ${maxWidth} rounded-2xl border border-zinc-800 bg-[#202027] text-white shadow-2xl max-h-[90vh] flex flex-col`}>
+        <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">
+          <h3 className="text-lg font-bold">{title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">
             <X className="h-5 w-5" />
           </button>
         </div>

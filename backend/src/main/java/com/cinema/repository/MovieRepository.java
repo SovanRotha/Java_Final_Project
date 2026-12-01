@@ -6,9 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MovieRepository extends JpaRepository<Movie, Long> {
-	List<Movie> findAllByOrderByCreatedAtDesc();
-	List<Movie> findByStatusOrderByReleaseDateDesc(MovieStatus status);
-	List<Movie> findByTitleContainingIgnoreCaseOrderByCreatedAtDesc(String title);
-	List<Movie> findByStatusAndTitleContainingIgnoreCaseOrderByCreatedAtDesc(MovieStatus status, String title);
-	long countByStatus(MovieStatus status);
+	List<Movie> findAllByOrderByIdDesc();
+	List<Movie> findByStatusOrderByIdDesc(MovieStatus status);
+	List<Movie> findByTitleContainingIgnoreCaseOrderByIdDesc(String title);
 }

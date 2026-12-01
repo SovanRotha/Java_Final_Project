@@ -7,7 +7,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Allows the separate Admin (:5173) and Customer (:5174) React frontends to call /api/**.
+ * Allows the separate Admin and Customer frontends to call /api/** during development.
  */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
@@ -26,8 +26,7 @@ public class CorsConfig implements WebMvcConfigurer {
 		registry.addMapping("/api/**")
 				.allowedOrigins(allowedOrigins)
 				.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-				.allowedHeaders("Content-Type", "Authorization", "X-Session-Token")
-				.exposedHeaders("X-Session-Token")
+				.allowedHeaders("Content-Type", "X-User-Id")
 				.maxAge(3600);
 	}
 }

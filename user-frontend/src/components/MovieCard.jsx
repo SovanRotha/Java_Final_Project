@@ -24,32 +24,30 @@ export function MoviePoster({ movie, className = 'aspect-[2/3]' }) {
   );
 }
 
-export default function MovieCard({ movie, onBook }) {
+export default function MovieCard({ movie }) {
   const isNow = movie.status === 'NOW_SHOWING';
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#202027] transition-all hover:-translate-y-1 hover:border-[#E50914]">
-      <Link to={`/movies/${movie.id}`} className="relative overflow-hidden">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#202027] transition-transform hover:-translate-y-1 hover:border-[#E50914]">
+      <Link to={`/movies/${movie.id}`} className="relative">
         <MoviePoster movie={movie} />
         <span
           className={`absolute left-3 top-3 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase ${
-            isNow ? 'bg-[#E50914] text-white' : 'bg-amber-500 text-black'
+            isNow ? 'bg-[#E50914] text-white' : 'bg-amber-400 text-black'
           }`}
         >
           {movie.status.replace('_', ' ')}
         </span>
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-4">
         <Link to={`/movies/${movie.id}`} className="text-lg font-bold text-white hover:text-[#E50914] line-clamp-1">
           {movie.title}
         </Link>
-        <p className="text-xs text-zinc-400 line-clamp-2">{movie.description || 'Experience it on the big screen.'}</p>
-
-        <div className="flex items-center gap-3 text-xs text-zinc-400 pt-1">
-          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-[#E50914]" /> {movie.durationMin} min</span>
-          {movie.releaseDate && <span>· {movie.releaseDate}</span>}
-        </div>
+        <p className="text-xs text-zinc-400">{movie.genre}</p>
+        <p className="flex items-center gap-1.5 text-xs text-zinc-400">
+          <Clock className="h-3.5 w-3.5 text-[#E50914]" /> {movie.durationMin} min
+        </p>
 
         <div className="mt-auto pt-3 flex gap-2">
           <Link
@@ -59,12 +57,12 @@ export default function MovieCard({ movie, onBook }) {
             Details
           </Link>
           {isNow && (
-            <button
-              onClick={() => onBook(movie)}
-              className="flex-1 rounded-xl bg-[#E50914] py-2 text-xs font-semibold text-white hover:bg-red-700"
+            <Link
+              to={`/book/${movie.id}`}
+              className="flex-1 rounded-xl bg-[#E50914] py-2 text-center text-xs font-semibold text-white hover:bg-red-700"
             >
-              Book Now
-            </button>
+              Book Ticket
+            </Link>
           )}
         </div>
       </div>

@@ -7,19 +7,15 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
+/**
+ * Stores customer (USER) and administrator (ADMIN) accounts.
+ */
 @Entity
-@Table(
-		name = "users",
-		indexes = {
-			@Index(name = "idx_users_role", columnList = "role"),
-			@Index(name = "idx_users_status", columnList = "status")
-		}
-)
+@Table(name = "users")
 public class User {
 
 	@Id
@@ -32,19 +28,24 @@ public class User {
 	@Column(nullable = false, unique = true, length = 150)
 	private String email;
 
-	@Column(name = "password_hash", nullable = false, length = 255)
-	private String passwordHash;
+	@Column(nullable = false, length = 255)
+	private String password;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
 	private Role role = Role.USER;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
-	private UserStatus status = UserStatus.ACTIVE;
-
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
+
+	public User() {}
+
+	public User(String name, String email, String password, Role role) {
+		this.name = name;
+		this.email = email;
+		this.password = password;
+		this.role = role;
+	}
 
 	@PrePersist
 	void onCreate() {
@@ -62,14 +63,11 @@ public class User {
 	public String getEmail() { return email; }
 	public void setEmail(String email) { this.email = email; }
 
-	public String getPasswordHash() { return passwordHash; }
-	public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+	public String getPassword() { return password; }
+	public void setPassword(String password) { this.password = password; }
 
 	public Role getRole() { return role; }
 	public void setRole(Role role) { this.role = role; }
-
-	public UserStatus getStatus() { return status; }
-	public void setStatus(UserStatus status) { this.status = status; }
 
 	public Instant getCreatedAt() { return createdAt; }
 	public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }

@@ -6,25 +6,21 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.math.BigDecimal;
-import org.hibernate.annotations.Check;
 
+/**
+ * Represents a cinema hall inside a branch (2D, 3D, or VIP).
+ */
 @Entity
 @Table(
 		name = "halls",
 		uniqueConstraints = {
 			@UniqueConstraint(name = "uk_halls_cinema_name", columnNames = {"cinema_id", "name"})
-		},
-		indexes = {
-			@Index(name = "idx_halls_cinema_id", columnList = "cinema_id")
 		}
 )
-@Check(constraints = "ticket_price > 0")
 public class Hall {
 
 	@Id
@@ -41,11 +37,17 @@ public class Hall {
 	@Column(nullable = false, length = 20)
 	private HallType type;
 
-	@Column(name = "ticket_price", nullable = false, precision = 6, scale = 2)
-	private BigDecimal ticketPrice;
+	@Column(name = "ticket_price", nullable = false)
+	private Double ticketPrice;
 
-	@Column(name = "is_vip", nullable = false)
-	private Boolean isVip = false;
+	public Hall() {}
+
+	public Hall(Cinema cinema, String name, HallType type, Double ticketPrice) {
+		this.cinema = cinema;
+		this.name = name;
+		this.type = type;
+		this.ticketPrice = ticketPrice;
+	}
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
@@ -59,9 +61,6 @@ public class Hall {
 	public HallType getType() { return type; }
 	public void setType(HallType type) { this.type = type; }
 
-	public BigDecimal getTicketPrice() { return ticketPrice; }
-	public void setTicketPrice(BigDecimal ticketPrice) { this.ticketPrice = ticketPrice; }
-
-	public Boolean getIsVip() { return isVip; }
-	public void setIsVip(Boolean isVip) { this.isVip = isVip; }
+	public Double getTicketPrice() { return ticketPrice; }
+	public void setTicketPrice(Double ticketPrice) { this.ticketPrice = ticketPrice; }
 }

@@ -7,6 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/**
+ * Represents a cinema branch location.
+ */
 @Entity
 @Table(name = "cinemas")
 public class Cinema {
@@ -20,6 +23,13 @@ public class Cinema {
 
 	@Column(nullable = false, length = 255)
 	private String address;
+
+	public Cinema() {}
+
+	public Cinema(String name, String address) {
+		this.name = name;
+		this.address = address;
+	}
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }

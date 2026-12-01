@@ -12,47 +12,37 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('user_token') || '');
 
-  const saveSession = (authData) => {
-    localStorage.setItem('user_token', authData.token);
-    localStorage.setItem('user_profile', JSON.stringify(authData.user));
-    setToken(authData.token);
-    setUser(authData.user);
+  const saveUser = (userData) => {
+    localStorage.setItem('user_profile', JSON.stringify(userData));
+    setUser(userData);
   };
 
   const login = async (email, password) => {
-    const data = await authApi.login({ email, password });
-    if (data.user?.role !== 'USER') {
-      throw new Error('Please use the admin portal for administrator accounts.');
+    const userData = await authApi.login({ email, password });
+    if (userData.role !== 'USER') {
+      throw new Error('Please use the Admin Portal for administrator accounts.');
     }
-    saveSession(data);
-    return data.user;
+    saveUser(userData);
+    return userData;
   };
 
   const register = async (name, email, password) => {
-    const data = await authApi.register({ name, email, password });
-    saveSession(data);
-    return data.user;
+    const userData = await authApi.register({ name, email, password });
+    saveUser(userData);
+    return userData;
   };
 
   const logout = async () => {
     await authApi.logout();
-    localStorage.removeItem('user_token');
     localStorage.removeItem('user_profile');
-    setToken('');
     setUser(null);
   };
 
-  const updateUser = (nextUser) => {
-    localStorage.setItem('user_profile', JSON.stringify(nextUser));
-    setUser(nextUser);
-  };
-
-  const isAuthenticated = Boolean(token && user && user.role === 'USER');
+  const isAuthenticated = Boolean(user && user.role === 'USER');
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

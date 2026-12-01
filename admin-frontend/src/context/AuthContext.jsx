@@ -12,37 +12,27 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('admin_token') || '');
 
   const login = async (email, password) => {
-    const res = await authApi.login({ email, password });
-    if (res.user?.role !== 'ADMIN') {
+    const userData = await authApi.login({ email, password });
+    if (userData?.role !== 'ADMIN') {
       throw new Error('Access denied: Administrator account required.');
     }
-    localStorage.setItem('admin_token', res.token);
-    localStorage.setItem('admin_user', JSON.stringify(res.user));
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+    localStorage.setItem('admin_user', JSON.stringify(userData));
+    setUser(userData);
+    return userData;
   };
 
   const logout = async () => {
     await authApi.logout();
-    localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_user');
-    setToken('');
     setUser(null);
   };
 
-  const updateUser = (nextUser) => {
-    localStorage.setItem('admin_user', JSON.stringify(nextUser));
-    setUser(nextUser);
-  };
-
-  const isAdmin = Boolean(token && user && user.role === 'ADMIN');
+  const isAdmin = Boolean(user && user.role === 'ADMIN');
 
   return (
-    <AuthContext.Provider value={{ user, token, isAdmin, login, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, isAdmin, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

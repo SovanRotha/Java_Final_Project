@@ -1,7 +1,6 @@
 package com.cinema.repository;
 
 import com.cinema.entity.Booking;
-import com.cinema.entity.BookingStatus;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +18,5 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 	@Query("SELECT b FROM Booking b JOIN FETCH b.user JOIN FETCH b.showtime st JOIN FETCH st.movie JOIN FETCH st.hall h JOIN FETCH h.cinema WHERE b.id = :id")
 	Optional<Booking> findByIdWithDetails(@Param("id") Long id);
 
-	long countByStatus(BookingStatus status);
 	boolean existsByShowtimeId(Long showtimeId);
 }

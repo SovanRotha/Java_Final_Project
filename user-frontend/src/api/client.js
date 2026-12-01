@@ -2,15 +2,23 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+// Sends X-User-Id header for simple school-project authentication
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('user_token');
-  if (token) {
-    config.headers['X-Session-Token'] = token;
+  try {
+    const raw = localStorage.getItem('user_profile');
+    if (raw) {
+      const user = JSON.parse(raw);
+      if (user?.id) {
+        config.headers['X-User-Id'] = String(user.id);
+      }
+    }
+  } catch {
+    // ignore invalid storage
   }
   return config;
 });
@@ -19,12 +27,10 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
-      localStorage.removeItem('user_token');
       localStorage.removeItem('user_profile');
       if (window.location.pathname !== '/customer/login') {
         const innerPath = (window.location.pathname.replace(/^\/customer/, '') || '/') + window.location.search;
-        const redirect = encodeURIComponent(innerPath);
-        window.location.href = `/customer/login?redirect=${redirect}`;
+        window.location.href = `/customer/login?redirect=${encodeURIComponent(innerPath)}`;
       }
     }
     return Promise.reject(error);

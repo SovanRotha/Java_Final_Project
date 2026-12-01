@@ -6,16 +6,9 @@ import BookingsPage from './pages/BookingsPage';
 import CinemasPage from './pages/CinemasPage';
 import CustomersPage from './pages/CustomersPage';
 import DashboardPage from './pages/DashboardPage';
-import HallsPage from './pages/HallsPage';
 import LoginPage from './pages/LoginPage';
-import LogsPage from './pages/LogsPage';
 import MoviesPage from './pages/MoviesPage';
-import PaymentsPage from './pages/PaymentsPage';
-import ProfilePage from './pages/ProfilePage';
-import ReportsPage from './pages/ReportsPage';
-import SeatsPage from './pages/SeatsPage';
 import ShowtimesPage from './pages/ShowtimesPage';
-import SnacksPage from './pages/SnacksPage';
 
 export default function App() {
   return (
@@ -35,16 +28,9 @@ export default function App() {
               <Route index element={<DashboardPage />} />
               <Route path="movies" element={<MoviesPage />} />
               <Route path="cinemas" element={<CinemasPage />} />
-              <Route path="halls" element={<HallsPage />} />
-              <Route path="seats" element={<SeatsPage />} />
               <Route path="showtimes" element={<ShowtimesPage />} />
-              <Route path="snacks" element={<SnacksPage />} />
-              <Route path="customers" element={<CustomersPage />} />
               <Route path="bookings" element={<BookingsPage />} />
-              <Route path="payments" element={<PaymentsPage />} />
-              <Route path="reports" element={<ReportsPage />} />
-              <Route path="logs" element={<LogsPage />} />
-              <Route path="profile" element={<ProfilePage />} />
+              <Route path="customers" element={<CustomersPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

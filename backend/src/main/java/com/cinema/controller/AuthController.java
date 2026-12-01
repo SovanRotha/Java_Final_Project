@@ -1,11 +1,10 @@
 package com.cinema.controller;
 
 import com.cinema.dto.ApiResponse;
-import com.cinema.dto.AuthDtos.AuthResponse;
-import com.cinema.dto.AuthDtos.LoginRequest;
-import com.cinema.dto.AuthDtos.RegisterRequest;
+import com.cinema.dto.CinemaDtos.LoginRequest;
+import com.cinema.dto.CinemaDtos.RegisterRequest;
+import com.cinema.dto.CinemaDtos.UserDto;
 import com.cinema.service.AuthService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,20 +24,19 @@ public class AuthController {
 	}
 
 	@PostMapping("/register")
-	public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
-		AuthResponse response = authService.register(request);
+	public ResponseEntity<ApiResponse<UserDto>> register(@Valid @RequestBody RegisterRequest body) {
+		UserDto user = authService.register(body);
 		return ResponseEntity.status(HttpStatus.CREATED)
-				.body(ApiResponse.ok("Account registered successfully", response));
+				.body(ApiResponse.ok("Registration successful", user));
 	}
 
 	@PostMapping("/login")
-	public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-		return ApiResponse.ok("Login successful", authService.login(request));
+	public ApiResponse<UserDto> login(@Valid @RequestBody LoginRequest body) {
+		return ApiResponse.ok("Login successful", authService.login(body));
 	}
 
 	@PostMapping("/logout")
-	public ApiResponse<Void> logout(HttpServletRequest request) {
-		authService.logout(request);
-		return ApiResponse.ok("Logged out successfully");
+	public ApiResponse<Void> logout() {
+		return ApiResponse.ok("Logged out");
 	}
 }

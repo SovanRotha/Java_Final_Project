@@ -6,7 +6,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -14,16 +13,14 @@ import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Represents one movie screening in a hall at a specific date and time.
+ */
 @Entity
 @Table(
 		name = "showtimes",
 		uniqueConstraints = {
 			@UniqueConstraint(name = "uk_showtimes_hall_date_time", columnNames = {"hall_id", "show_date", "start_time"})
-		},
-		indexes = {
-			@Index(name = "idx_showtimes_movie_id", columnList = "movie_id"),
-			@Index(name = "idx_showtimes_hall_id", columnList = "hall_id"),
-			@Index(name = "idx_showtimes_date", columnList = "show_date")
 		}
 )
 public class Showtime {
@@ -45,6 +42,15 @@ public class Showtime {
 
 	@Column(name = "start_time", nullable = false)
 	private LocalTime startTime;
+
+	public Showtime() {}
+
+	public Showtime(Movie movie, Hall hall, LocalDate showDate, LocalTime startTime) {
+		this.movie = movie;
+		this.hall = hall;
+		this.showDate = showDate;
+		this.startTime = startTime;
+	}
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }

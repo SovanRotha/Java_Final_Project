@@ -16,26 +16,21 @@ class CinemaApplicationTests {
 	private JdbcTemplate jdbcTemplate;
 
 	@Test
-	void contextLoadsAndAllThirteenTablesExist() {
+	void contextLoadsAndEightTablesExist() {
 		List<String> tables = jdbcTemplate.queryForList(
 				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name",
 				String.class);
 
 		List<String> expected = List.of(
-				"admin_logs",
 				"booking_seats",
-				"booking_snacks",
 				"bookings",
 				"cinemas",
 				"halls",
 				"movies",
-				"payments",
 				"seats",
 				"showtimes",
-				"snack_items",
-				"user_sessions",
 				"users");
-		assertTrue(tables.containsAll(expected), "Expected all 13 tables, found: " + tables);
-		assertEquals(13, expected.size());
+		assertTrue(tables.containsAll(expected), "Expected all 8 tables, found: " + tables);
+		assertEquals(8, tables.size(), "Expected only the 8 simplified tables, found: " + tables);
 	}
 }
