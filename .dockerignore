@@ -1,0 +1,12 @@
+.git
+.gradle
+.vscode
+.idea
+**/node_modules
+**/dist
+**/build
+**/.env
+.env
+data
+receipts
+*.class
