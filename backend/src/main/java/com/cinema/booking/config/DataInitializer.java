@@ -20,6 +20,7 @@ import com.cinema.booking.repository.ShowtimeRepository;
 import com.cinema.booking.repository.UserRepository;
 import com.cinema.booking.service.FileStorageService;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -207,7 +208,7 @@ public class DataInitializer implements ApplicationRunner {
 	}
 
 	private void seedShowtimes(List<Movie> movies, List<Hall> halls) {
-		if (showtimeRepository.count() > 0) {
+		if (hasUpcomingShowtimes()) {
 			return;
 		}
 		List<Movie> nowShowing = new ArrayList<>();
@@ -228,11 +229,26 @@ public class DataInitializer implements ApplicationRunner {
 			Hall hall = halls.get(h);
 			for (LocalDate date : dates) {
 				for (int t = 0; t < times.length; t++) {
-					Movie movie = nowShowing.get((h + t) % nowShowing.size());
-					showtimes.add(new Showtime(movie, hall, date, times[t]));
+					if (!showtimeRepository.existsByHallIdAndShowDateAndStartTime(
+							hall.getId(), date, times[t])) {
+						Movie movie = nowShowing.get((h + t) % nowShowing.size());
+						showtimes.add(new Showtime(movie, hall, date, times[t]));
+					}
 				}
 			}
 		}
-		showtimeRepository.saveAll(showtimes);
+		if (!showtimes.isEmpty()) {
+			showtimeRepository.saveAll(showtimes);
+		}
+	}
+
+	private boolean hasUpcomingShowtimes() {
+		LocalDateTime now = LocalDateTime.now();
+		for (Showtime showtime : showtimeRepository.findAll()) {
+			if (LocalDateTime.of(showtime.getShowDate(), showtime.getStartTime()).isAfter(now)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

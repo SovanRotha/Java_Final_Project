@@ -1,0 +1,19 @@
+========================================
+         CINEMA BOOKING RECEIPT
+========================================
+Booking ID       : BK1018
+Customer Name    : Demo Customer
+Customer Email   : customer@cinema.com
+----------------------------------------
+Movie            : Inside Out 2
+Cinema Location  : Aeon Mall 2
+Date             : 2026-12-05
+Showtime         : 10:00
+Hall             : Hall 1 (2D)
+Selected Seats   : A1
+----------------------------------------
+Ticket Quantity  : 1
+Ticket Price     : $5.00
+Total Price      : $5.00
+Booking Status   : CONFIRMED
+========================================
